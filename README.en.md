@@ -47,6 +47,8 @@ Current version: **1.0.0** · [Changelog](CHANGELOG.md) · [1.0.0 Validation](re
 | Construction details and engineering study cards | `workbench_technical` |
 | Independent pre-delivery review over hash-locked originals | `workbench_review_prepare` · `workbench_review_start` · `workbench_review_status` (`workbench_review_agent` compat) |
 
+The [A3 drawing gallery](README.md#原创行业参考图展示6-张) shows six discipline-specific examples with full-size previews and editable DXF files.
+
 ## Offline vs. Live AutoCAD Boundary
 
 | Workflow | Requires AutoCAD? |

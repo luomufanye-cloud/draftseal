@@ -46,7 +46,7 @@ def test_index_links_routes_notes_and_standards():
 def test_mechanical_sample_shows_true_measurements_at_enlarged_scale():
     doc = ezdxf.readfile(EXAMPLES / 'learning-mechanical-shaft.dxf')
     measured = sorted(round(float(d.get_measurement()), 3) for d in doc.modelspace().query('DIMENSION'))
-    assert measured == sorted([30, 36, 24, 20, 12, 25, 20, 40, 20, 25, 120, 8, 26])
+    assert measured == sorted([32, 35, 44, 35, 24, 22, 5, 10, 27.1, 32, 19, 38, 25, 138])
     assert int(doc.header['$INSUNITS']) == 4
     texts = {t.dxf.text for t in doc.modelspace().query('TEXT')}
     assert {'A-A', '2:1'} <= texts

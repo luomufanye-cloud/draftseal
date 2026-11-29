@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "scripts/build_learning_samples.py",
-  "notice": "Luomu CAD 原创学习示例，不是工程、制造或报批图纸",
+  "notice": "DraftSeal 原创学习示例，不是工程、制造或报批图纸",
   "units": "mm",
   "samples": [
     {
@@ -9,19 +9,13 @@
       "file": "learning-mechanical-shaft.dxf",
       "route": "mechanical",
       "learning_note": "references/industry-learning/mechanical.md",
-      "title": "阶梯轴零件图",
+      "title": "带键槽传动轴零件图",
       "scale": "2:1",
       "demonstrates": [
-        "A3留装订边图框与简化标题栏",
-        "2:1放大比例：模型按实际尺寸，尺寸数字为实际值",
-        "粗细两种线宽2:1，细点画线轴线超出轮廓",
-        "键槽移出断面A-A：剖切符号、箭头、字母与45°剖面线",
-        "外螺纹M20：大径粗实线、小径细实线画入倒角、螺纹终止线",
-        "轴段公差带代号φ30k6与键槽宽8N9",
-        "基准A与圆跳动公差框格",
-        "表面结构Ra 1.6及标题栏附近的多数表面简化注法",
-        "长度尺寸链留开口环（φ24段35不注）",
-        "第一角画法识别符号"
+        "轴肩、配合段、倒角和圆端键槽",
+        "第一角画法与键槽移出断面 A-A",
+        "两处 φ35 k6 轴承位与表面结构",
+        "以基准 B 标注圆跳动，长度尺寸链留开口"
       ],
       "standard_ids": [
         "drawing-sheets",
@@ -38,24 +32,23 @@
         "iso-fits",
         "general-tolerances",
         "gps-tolerances",
-        "surface-texture",
-        "mechanical-threads"
+        "surface-texture"
       ],
       "self_checks": [
         {
-          "item": "原生尺寸实测值与设计值一致",
+          "item": "原生尺寸与零件尺寸一致",
           "result": "pass",
-          "basis": "回读DIMENSION实测值"
+          "basis": "回读 14 个 DIMENSION"
         },
         {
-          "item": "长度尺寸链不封闭",
+          "item": "轴肩长度不重复标注",
           "result": "pass",
-          "basis": "40+20+25≠120，φ24段为开口环"
+          "basis": "φ44 轴肩留开口"
         },
         {
-          "item": "螺纹小径为大径的0.85倍",
+          "item": "断面保留键槽宽与槽底尺寸",
           "result": "pass",
-          "basis": "小径线y=±8.5，大径y=±10"
+          "basis": "长圆槽宽 10；断面左边缘至槽底为 27.1"
         }
       ]
     },
@@ -64,47 +57,32 @@
       "file": "learning-product-enclosure.dxf",
       "route": "product",
       "learning_note": "references/industry-learning/product-design.md",
-      "title": "路由器外壳外观尺寸图",
+      "title": "扩展坞外观与接口布局图",
       "scale": "1:1",
       "demonstrates": [
-        "第一角画法三视图：俯视图在主视图下方、左视图在右方，按投影关系配置时不标视图名称",
-        "长对正、高平齐、宽相等",
-        "俯视图与左视图中靠近主视图的一侧是物体后面",
-        "细虚线表示背面开口（不可见轮廓）",
-        "圆角R、孔径φ、槽组的数量×尺寸注法",
-        "小尺寸靠近图形、大尺寸在外",
-        "材料与表面工艺写在技术要求中"
+        "同一外壳的第一角三视图，轴测图辅助辨识形体",
+        "接口开口编号与接口表",
+        "整机外包络尺寸、圆角、状态灯和外观材质说明"
       ],
       "standard_ids": [
-        "drawing-projection",
-        "mechanical-views",
-        "mechanical-lines",
-        "mechanical-dimensions",
-        "simplified-dimensions",
         "drawing-sheets",
         "title-block",
-        "drawing-fonts"
+        "drawing-scales",
+        "drawing-projection",
+        "mechanical-lines",
+        "mechanical-views",
+        "mechanical-dimensions"
       ],
       "self_checks": [
         {
-          "item": "按钮在主视图与俯视图x坐标一致（长对正）",
+          "item": "三向外包络尺寸回读一致",
           "result": "pass",
-          "basis": "主视图凸起中心与俯视图圆心"
+          "basis": "三个原生尺寸分别为 26、70、148 mm"
         },
         {
-          "item": "按钮在主视图与左视图高度一致（高平齐）",
+          "item": "六个接口开口均在面板内",
           "result": "pass",
-          "basis": "两视图凸起顶面z=36"
-        },
-        {
-          "item": "按钮在俯视图与左视图前后位置一致（宽相等）",
-          "result": "pass",
-          "basis": "距前面60，左视图自后面量起60"
-        },
-        {
-          "item": "外形尺寸180×120×35已注全",
-          "result": "pass",
-          "basis": "回读DIMENSION实测值"
+          "basis": "同一接口坐标用于正投影、轴测图和编号表"
         }
       ]
     },
@@ -113,39 +91,34 @@
       "file": "learning-interior-bedroom.dxf",
       "route": "interior",
       "learning_note": "references/industry-learning/spatial-design.md",
-      "title": "卧室平面布置图",
-      "scale": "1:50",
+      "title": "客房及卫生间平面布置图",
+      "scale": "1:25",
       "demonstrates": [
-        "线宽组b=0.7：墙体、门窗、家具分级",
-        "定位轴线编号：数字自左向右、字母自下向上",
-        "建筑尺寸起止符号用中粗斜短线，分段尺寸在内、总尺寸在外",
-        "门洞、门扇开启线与窗的四线表示",
-        "完成面标高±0.000，单位m",
-        "立面索引符号A～D与详图索引符号",
-        "指北针、图名与比例"
+        "客房、过道和卫生间的墙体、门窗与家具洁具",
+        "门窗编号与洞口表、分段与总尺寸、两处完成面标高"
       ],
       "standard_ids": [
         "building-general",
         "interior-drawing",
-        "drawing-fonts",
         "furniture-beds",
-        "furniture-cabinets"
+        "drawing-scales",
+        "drawing-fonts"
       ],
       "self_checks": [
         {
-          "item": "分段尺寸之和等于总尺寸",
+          "item": "总长、总宽及窗洞宽度可回读",
           "result": "pass",
-          "basis": "600+900+2700=4200，1350+1500+1350=4200"
+          "basis": "原生 DIMENSION 实测值"
         },
         {
-          "item": "门扇开启范围不碰家具",
+          "item": "门扇开启范围内无固定家具洁具",
           "result": "pass",
-          "basis": "开启扇形与家具外框求交"
+          "basis": "两处门扇扫掠外包与家具、洁具逐一检测"
         },
         {
-          "item": "房间净面积",
+          "item": "洞口中心未被墙体覆盖",
           "result": "pass",
-          "basis": "(4200-200)×(3600-200)=13.60平方米"
+          "basis": "入户门、卫生间门与外窗均为实际开口"
         }
       ]
     },
@@ -154,14 +127,14 @@
       "file": "learning-environment-wayfinding.dxf",
       "route": "environment_design",
       "learning_note": "references/industry-learning/environment-design.md",
-      "title": "广场导视点位图",
+      "title": "文化广场导视总平面及点位图",
       "scale": "1:300",
       "demonstrates": [
-        "先画人行流线，再在入口和决策点布置导视",
-        "总览牌、方向牌、设施名称牌三类牌型",
-        "点位表与图面编号一一对应",
-        "目的地名称在全部牌面统一",
-        "图例、指北针、图名比例"
+        "场地主馆、入口台阶、1:12无障碍坡道、铺装广场、步行道与绿地",
+        "先沿实际步行道组织人行流线，再在入口与决策点D1～D4布置导视",
+        "总览牌、方向牌、设施名称牌三类图例符号与点位表S1～S9一一对应",
+        "同一目的地名称在全部牌面统一，无障碍流线单独指引",
+        "总图实际毫米标注（54000×45000）、指北针与图名比例"
       ],
       "standard_ids": [
         "wayfinding-setting",
@@ -172,19 +145,24 @@
       ],
       "self_checks": [
         {
-          "item": "每个决策点5 m内有导视牌",
+          "item": "每个决策点5 m内有方向导视牌",
           "result": "pass",
-          "basis": "决策点与导视牌距离"
+          "basis": "决策点D1～D4与导视牌中心距均≤5000 mm"
         },
         {
           "item": "牌面目的地名称都在场所名称表中",
           "result": "pass",
-          "basis": "点位表“指向/内容”拆分后比对"
+          "basis": "点位表“指向/内容”拆分后全部属于场所清单"
         },
         {
           "item": "点位表行数与图面导视牌数量一致",
           "result": "pass",
-          "basis": "图面7个导视牌"
+          "basis": "图面共9个导视牌（S1～S9）"
+        },
+        {
+          "item": "总平面轮廓实测尺寸与场地一致",
+          "result": "pass",
+          "basis": "回读DIMENSION包含54000与45000 mm"
         }
       ]
     },
@@ -193,15 +171,11 @@
       "file": "learning-landscape-grading.dxf",
       "route": "landscape",
       "learning_note": "references/industry-learning/landscape.md",
-      "title": "场地竖向与种植设计图",
+      "title": "口袋公园竖向与排水设计图",
       "scale": "1:200",
       "demonstrates": [
-        "施工坐标网A/B与单位m取两位小数",
-        "设计等高线0.10 m间距及标注",
-        "室外地坪标高用涂黑三角形",
-        "坡向箭头与坡度i值",
-        "雨水口低点汇水",
-        "种植图例、编号与苗木表数量一致"
+        "场地出入口、主步道、休憩平台与下凹植草沟",
+        "原地面和设计等高线、室外标高、坡向与雨水口"
       ],
       "standard_ids": [
         "site-plan-drawing",
@@ -211,24 +185,19 @@
       ],
       "self_checks": [
         {
-          "item": "四角均高于雨水口，坡向箭头全部指向低处",
+          "item": "设计等高线从同一地形生成",
           "result": "pass",
-          "basis": "角点标高与9.95比较"
+          "basis": "两片相交坡面按 0.10 m 等高距切线"
         },
         {
-          "item": "各方向坡度",
+          "item": "坡向与沿线标高一致",
           "result": "pass",
-          "basis": "SW 1.12%、NW 2.00%、NE 2.08%、SE 1.00%（示例取值，最小坡度按项目规范）"
+          "basis": "各坡向箭头的起止标高由设计坡面求值"
         },
         {
-          "item": "等高线生成且无逆向低点",
+          "item": "雨水口位于沟底下游",
           "result": "pass",
-          "basis": "6条等高线"
-        },
-        {
-          "item": "苗木表数量与图面株数一致",
-          "result": "pass",
-          "basis": "国槐6株、紫叶李4株"
+          "basis": "沟底由西向东找坡，东侧设置 Y01"
         }
       ]
     },
@@ -240,13 +209,12 @@
       "title": "面包坊车间工艺平面布置图",
       "scale": "1:100",
       "demonstrates": [
-        "按清洁程度划分清洁、准清洁、一般作业区并用填充区分",
-        "物流按工序单向：原料入口→成品出口",
-        "人流经一更、洗手消毒进入准清洁区，经二更缓冲进入清洁区",
-        "卫生间只与一更相通",
-        "地漏与排水流向由准清洁区排向室外，清洁作业区不设地漏（示例设计选择）",
-        "设备距墙600 mm留清洁空间",
-        "烘烤到冷却经传递窗"
+        "清洁区双虚线、准清洁区点画线内框分级表达，保证设备与文字清晰可读",
+        "编号设备EQ-01～EQ-07与墙体留≥600 mm清洁维护间距",
+        "烤前（准清洁）与烤后（清洁）以隔墙和TW-1传递窗物理分离",
+        "物流（原料入口→成品出口）单向且与人流（一更→WS-1→走廊→WS-2二更）几何完全不相交",
+        "卫生间仅通一更；地漏D-1～D-3设于准清洁区并向室外单向排水（清洁区不设地漏为示例选择）",
+        "外围分段开间进深与总尺寸毫米标注（18000×12000）"
       ],
       "standard_ids": [
         "food-hygiene",
@@ -256,34 +224,44 @@
       ],
       "self_checks": [
         {
-          "item": "4.1.3 作业区划分并以墙、门分隔；人员不跨级进入",
+          "item": "人员门按示例分区衔接",
           "result": "pass",
-          "basis": "每个房间标注作业区，人员门两侧最多差一级"
+          "basis": "清洁/准清洁/一般/辅助分区，人员门最多差一级"
         },
         {
-          "item": "5.1.2.4 室内排水由清洁程度高流向低",
+          "item": "排水干管与支路分区正确",
           "result": "pass",
-          "basis": "准清洁作业区 → 准清洁作业区 → 准清洁作业区 → 准清洁作业区 → 室外"
+          "basis": "准清洁区支路汇入同区干管后排至室外"
         },
         {
-          "item": "5.1.5.3 卫生间不与生产、包装、贮存区直接连通",
+          "item": "卫生间仅通一更",
           "result": "pass",
-          "basis": "卫生间只开门到一更"
+          "basis": "回查门洞所属房间"
         },
         {
-          "item": "5.1.5.4 清洁作业区入口设洗手、消毒",
+          "item": "内包装人员入口经二更缓冲",
           "result": "pass",
-          "basis": "走廊→二更缓冲（洗手消毒）→内包装"
+          "basis": "走廊→二更缓冲(WS-2)→内包装"
         },
         {
-          "item": "5.2.1.3.2 设备与墙留清洁维护空间",
+          "item": "设备留有示例维护间距",
           "result": "pass",
-          "basis": "设备距墙最小640 mm（示例取600）"
+          "basis": "最小净距640 mm（示例取≥600）"
         },
         {
-          "item": "人流与物流路线不交叉（审查细则常见要求）",
+          "item": "烤前/烤后隔离及人流物流路线不交叉",
           "result": "pass",
-          "basis": "两条路径几何求交"
+          "basis": "x=13000隔墙+TW-1传递窗；人流物流几何无交点"
+        },
+        {
+          "item": "两类流线经过门洞或传递窗，避开固定设备",
+          "result": "pass",
+          "basis": "用墙体和设备轮廓检查流线净空"
+        },
+        {
+          "item": "外围开间进深实测标注完整",
+          "result": "pass",
+          "basis": "回读DIMENSION含18000/12000及全部分段开间进深"
         }
       ]
     }

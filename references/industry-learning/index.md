@@ -28,11 +28,11 @@
 
 | 行业 | 示例图纸 | 比例 |
 | --- | --- | --- |
-| 机械制图 | [阶梯轴零件图](../../examples/learning-mechanical-shaft.dxf) | 2:1 |
-| 产品设计 | [路由器外壳外观尺寸图](../../examples/learning-product-enclosure.dxf) | 1:1 |
-| 空间设计 | [卧室平面布置图](../../examples/learning-interior-bedroom.dxf) | 1:50 |
-| 环境设计 | [广场导视点位图](../../examples/learning-environment-wayfinding.dxf) | 1:300 |
-| 景观设计 | [场地竖向与种植设计图](../../examples/learning-landscape-grading.dxf) | 1:200 |
+| 机械制图 | [带键槽传动轴零件图](../../examples/learning-mechanical-shaft.dxf) | 2:1 |
+| 产品设计 | [扩展坞外观与接口布局图](../../examples/learning-product-enclosure.dxf) | 1:1 |
+| 空间设计 | [客房及卫生间平面布置图](../../examples/learning-interior-bedroom.dxf) | 1:25 |
+| 环境设计 | [文化广场导视总平面及点位图](../../examples/learning-environment-wayfinding.dxf) | 1:300 |
+| 景观设计 | [口袋公园竖向与排水设计图](../../examples/learning-landscape-grading.dxf) | 1:200 |
 | 食品加工 | [面包坊车间工艺平面布置图](../../examples/learning-food-bakery.dxf) | 1:100 |
 
 ```text
@@ -41,7 +41,7 @@ python scripts/build_learning_samples.py preview --output outputs/learning-previ
 ```
 
 - 汉字用FangSong（simfang.ttf，宽度因子0.7，即长仿宋），尺寸数字用gbenor.shx与gbcbig.shx；本机缺这些字体时CAD会替换显示。
-- 预览PNG由ezdxf离线渲染，“图”等个别汉字可能被涂成实心块，这是渲染器的填充问题，DXF在CAD中显示正常。
+- [仓库介绍页的图纸预览](../../README.md#原创行业参考图展示6-张)由 DXF 离线出图。重新生成 PNG 时使用系统已安装的字体，中文预览需有可用的中文字体。
 - 示例图纸只演示制图表达，不是工程、制造或报批图纸；自检只核对图中自身声明的内容。
 
 ## 内容的证据等级

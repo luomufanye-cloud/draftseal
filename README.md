@@ -24,18 +24,6 @@ npx github:luomufanye-cloud/draftseal --target claude
 
 当前版本 **1.0.0**（2026-11-27） · [更新记录](CHANGELOG.md) · [本版验证](references/release-validation-1.0.md) · [专业能力](references/professional-cad.md) · [参与贡献](CONTRIBUTING.md) · [作者](https://github.com/luomufanye-cloud)
 
-## 演示视频（60 秒）
-
-<p align="center">
-  <a href="docs/assets/luomu-cad-demo-60s.mp4" title="点击观看完整 60 秒 1080P 演示视频 (MP4)">
-    <img src="docs/assets/demo.gif" alt="Luomu CAD 60秒演示视频预览：一键安装自检、PDF 复绘、AutoCAD 实时出图与几何质检" width="880">
-  </a>
-</p>
-
-<p align="center">
-  <a href="docs/assets/luomu-cad-demo-60s.mp4">▶ 观看完整 60 秒 1080P 演示视频（MP4，含完整画面与配音）</a>
-</p>
-
 ---
 
 ## 能做什么
@@ -63,43 +51,49 @@ DraftSeal 提供 CAD 方法组合、语义结构独立评测与 CadQuery / IfcOp
 
 ## 原创行业参考图展示（6 张）
 
-由 `scripts/build_learning_samples.py` 按真实毫米尺寸生成、通过 `audit_dxf` 与专项自检的 6 张 A3 原创教学参考图，分别对应 6 篇[行业学习要点](references/industry-learning/index.md)（仅作制图表达学习示例，不作工程、制造或报批图纸；离线 PNG 由 `ezdxf` 渲染，个别汉字实心填充属渲染器特性，在 AutoCAD 中显示正常）：
+六张按专业图种绘制的 A3 学习样图。模型空间按实际毫米尺寸绘制，预览直接从对应 DXF 出图。点击图片查看整张大图，点击 DXF 获取可编辑原图。各专业的表达要点与复核方法见[行业学习索引](references/industry-learning/index.md)。
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <a href="examples/learning-mechanical-shaft.dxf"><img src="docs/assets/learning-previews/learning-mechanical-shaft.png" alt="阶梯轴零件图 (2:1)" width="420"></a><br>
-      <strong>1. 机械制图 · 阶梯轴零件图（2:1）</strong><br>
-      <sub><a href="examples/learning-mechanical-shaft.dxf">DXF 原文件</a> · <a href="references/industry-learning/mechanical.md">学习要点</a> · 第一角画法 / 移出断面 A-A / M20 螺纹 / φ30k6 公差 / 尺寸链开口环</sub>
+      <a href="docs/assets/learning-previews/learning-mechanical-shaft.png"><img src="docs/assets/learning-previews/learning-mechanical-shaft.png" alt="带键槽传动轴零件图，含 A-A 断面和轴承位公差" width="420"></a><br>
+      <strong>机械制图 · 带键槽传动轴零件图（2:1）</strong><br>
+      <sub>轴承配合 · 键槽断面 · 基准与圆跳动</sub><br>
+      <sub><a href="examples/learning-mechanical-shaft.dxf">DXF</a> · <a href="references/industry-learning/mechanical.md">制图要点</a></sub>
     </td>
     <td width="50%" align="center">
-      <a href="examples/learning-product-enclosure.dxf"><img src="docs/assets/learning-previews/learning-product-enclosure.png" alt="路由器外壳外观尺寸图 (1:1)" width="420"></a><br>
-      <strong>2. 产品设计 · 路由器外壳外观尺寸图（1:1）</strong><br>
-      <sub><a href="examples/learning-product-enclosure.dxf">DXF 原文件</a> · <a href="references/industry-learning/product-design.md">学习要点</a> · 三视图长对正高平齐宽相等 / 背面虚线 / 圆角与槽组注法</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <a href="examples/learning-interior-bedroom.dxf"><img src="docs/assets/learning-previews/learning-interior-bedroom.png" alt="卧室平面布置图 (1:50)" width="420"></a><br>
-      <strong>3. 空间设计 · 卧室平面布置图（1:50）</strong><br>
-      <sub><a href="examples/learning-interior-bedroom.dxf">DXF 原文件</a> · <a href="references/industry-learning/spatial-design.md">学习要点</a> · b=0.7 线宽分级 / 定位轴线 / 建筑斜短线标注 / 门扇开启净距</sub>
-    </td>
-    <td width="50%" align="center">
-      <a href="examples/learning-environment-wayfinding.dxf"><img src="docs/assets/learning-previews/learning-environment-wayfinding.png" alt="广场导视点位图 (1:300)" width="420"></a><br>
-      <strong>4. 环境设计 · 广场导视点位图（1:300）</strong><br>
-      <sub><a href="examples/learning-environment-wayfinding.dxf">DXF 原文件</a> · <a href="references/industry-learning/environment-design.md">学习要点</a> · 人行流线与决策点 / 三类导视牌型 / 点位表与图面编号一一对应</sub>
+      <a href="docs/assets/learning-previews/learning-product-enclosure.png"><img src="docs/assets/learning-previews/learning-product-enclosure.png" alt="桌面扩展坞外观与接口布局图，含三视图与轴测图" width="420"></a><br>
+      <strong>产品设计 · 扩展坞外观与接口布局图（1:1）</strong><br>
+      <sub>第一角三视图 · 接口编号 · 外观与材质</sub><br>
+      <sub><a href="examples/learning-product-enclosure.dxf">DXF</a> · <a href="references/industry-learning/product-design.md">制图要点</a></sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <a href="examples/learning-landscape-grading.dxf"><img src="docs/assets/learning-previews/learning-landscape-grading.png" alt="场地竖向与种植设计图 (1:200)" width="420"></a><br>
-      <strong>5. 景观设计 · 场地竖向与种植设计图（1:200）</strong><br>
-      <sub><a href="examples/learning-landscape-grading.dxf">DXF 原文件</a> · <a href="references/industry-learning/landscape.md">学习要点</a> · 施工坐标网 / 0.10m 等高线 / 坡向汇水 / 苗木表株数一致性</sub>
+      <a href="docs/assets/learning-previews/learning-interior-bedroom.png"><img src="docs/assets/learning-previews/learning-interior-bedroom.png" alt="客房及卫生间平面布置图，含家具、洁具与门窗表" width="420"></a><br>
+      <strong>空间设计 · 客房及卫生间平面布置图（1:25）</strong><br>
+      <sub>墙体与门窗 · 家具洁具 · 地面完成面标高</sub><br>
+      <sub><a href="examples/learning-interior-bedroom.dxf">DXF</a> · <a href="references/industry-learning/spatial-design.md">制图要点</a></sub>
     </td>
     <td width="50%" align="center">
-      <a href="examples/learning-food-bakery.dxf"><img src="docs/assets/learning-previews/learning-food-bakery.png" alt="面包坊车间工艺平面布置图 (1:100)" width="420"></a><br>
-      <strong>6. 食品加工 · 面包坊车间工艺平面布置图（1:100）</strong><br>
-      <sub><a href="examples/learning-food-bakery.dxf">DXF 原文件</a> · <a href="references/industry-learning/food-processing.md">学习要点</a> · 洁净分区 / 人流物流不交叉 / 高洁向低洁排水 / 设备维护间距</sub>
+      <a href="docs/assets/learning-previews/learning-environment-wayfinding.png"><img src="docs/assets/learning-previews/learning-environment-wayfinding.png" alt="文化广场导视总平面，含步行路线与导视点位表" width="420"></a><br>
+      <strong>环境设计 · 文化广场导视总平面及点位图（1:300）</strong><br>
+      <sub>步行流线 · 四处决策点 · 九个导视点位</sub><br>
+      <sub><a href="examples/learning-environment-wayfinding.dxf">DXF</a> · <a href="references/industry-learning/environment-design.md">制图要点</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/assets/learning-previews/learning-landscape-grading.png"><img src="docs/assets/learning-previews/learning-landscape-grading.png" alt="口袋公园竖向与排水设计图，含等高线与植草沟" width="420"></a><br>
+      <strong>景观设计 · 口袋公园竖向与排水设计图（1:200）</strong><br>
+      <sub>设计等高线 · 室外标高 · 植草沟与雨水口</sub><br>
+      <sub><a href="examples/learning-landscape-grading.dxf">DXF</a> · <a href="references/industry-learning/landscape.md">制图要点</a></sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/assets/learning-previews/learning-food-bakery.png"><img src="docs/assets/learning-previews/learning-food-bakery.png" alt="面包坊车间工艺平面布置图，含作业区、设备和人流物流" width="420"></a><br>
+      <strong>食品加工 · 面包坊车间工艺平面布置图（1:100）</strong><br>
+      <sub>洁净分区 · 工艺设备 · 人流与物流</sub><br>
+      <sub><a href="examples/learning-food-bakery.dxf">DXF</a> · <a href="references/industry-learning/food-processing.md">制图要点</a></sub>
     </td>
   </tr>
 </table>

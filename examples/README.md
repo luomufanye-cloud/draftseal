@@ -23,11 +23,11 @@
 
 | 文件 | 行业与图名 | 比例 | 对应学习要点 |
 | --- | --- | --- | --- |
-| [learning-mechanical-shaft.dxf](learning-mechanical-shaft.dxf) | 机械制图 · 阶梯轴零件图 | 2:1 | [机械制图要点](../references/industry-learning/mechanical.md) |
-| [learning-product-enclosure.dxf](learning-product-enclosure.dxf) | 产品设计 · 路由器外壳外观尺寸图 | 1:1 | [产品设计要点](../references/industry-learning/product-design.md) |
-| [learning-interior-bedroom.dxf](learning-interior-bedroom.dxf) | 空间设计 · 卧室平面布置图 | 1:50 | [空间设计要点](../references/industry-learning/spatial-design.md) |
-| [learning-environment-wayfinding.dxf](learning-environment-wayfinding.dxf) | 环境设计 · 广场导视点位图 | 1:300 | [环境设计要点](../references/industry-learning/environment-design.md) |
-| [learning-landscape-grading.dxf](learning-landscape-grading.dxf) | 景观设计 · 场地竖向与种植设计图 | 1:200 | [景观设计要点](../references/industry-learning/landscape.md) |
+| [learning-mechanical-shaft.dxf](learning-mechanical-shaft.dxf) | 机械制图 · 带键槽传动轴零件图 | 2:1 | [机械制图要点](../references/industry-learning/mechanical.md) |
+| [learning-product-enclosure.dxf](learning-product-enclosure.dxf) | 产品设计 · 扩展坞外观与接口布局图 | 1:1 | [产品设计要点](../references/industry-learning/product-design.md) |
+| [learning-interior-bedroom.dxf](learning-interior-bedroom.dxf) | 空间设计 · 客房及卫生间平面布置图 | 1:25 | [空间设计要点](../references/industry-learning/spatial-design.md) |
+| [learning-environment-wayfinding.dxf](learning-environment-wayfinding.dxf) | 环境设计 · 文化广场导视总平面及点位图 | 1:300 | [环境设计要点](../references/industry-learning/environment-design.md) |
+| [learning-landscape-grading.dxf](learning-landscape-grading.dxf) | 景观设计 · 口袋公园竖向与排水设计图 | 1:200 | [景观设计要点](../references/industry-learning/landscape.md) |
 | [learning-food-bakery.dxf](learning-food-bakery.dxf) | 食品加工 · 面包坊车间工艺平面布置图 | 1:100 | [食品加工要点](../references/industry-learning/food-processing.md) |
 | [learning-samples.json](learning-samples.json) | 上述 6 张示例图的元数据、标准 ID 与自检索引 | — | [行业学习索引](../references/industry-learning/index.md) |
 

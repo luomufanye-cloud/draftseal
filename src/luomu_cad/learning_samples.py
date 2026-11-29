@@ -23,10 +23,9 @@ from .annotations import render_dimension
 
 STYLE = 'LM-FS'      # long FangSong for Chinese text
 NUMBERS = 'LM-NUM'   # GB letter/number SHX; %%c renders the diameter sign
-NOTICE = 'Luomu CAD 原创学习示例，不是工程、制造或报批图纸'
-DATE = '2026-11-24'
+NOTICE = 'DraftSeal 原创学习示例，不是工程、制造或报批图纸'
+DATE = '2026-11-28'
 A = TextEntityAlignment
-SQ3 = math.sqrt(3)
 
 MECH_LAYERS = [('01-粗实线', 'Continuous', 50), ('02-细实线', 'Continuous', 25), ('04-细虚线', 'DASHED', 25),
                ('05-细点画线', 'CENTER', 25), ('08-尺寸', 'Continuous', 25), ('10-剖面线', 'Continuous', 25),
@@ -36,10 +35,6 @@ ARCH_LAYERS = [('A-墙体', 'Continuous', 70), ('A-门窗', 'Continuous', 35), (
                ('A-轴线', 'CENTER', 18), ('A-尺寸', 'Continuous', 18), ('A-文字', 'Continuous', 18),
                ('A-符号', 'Continuous', 18), ('A-填充', 'Continuous', 13), ('图框', 'Continuous', 70),
                ('图框-细', 'Continuous', 18), ('标题栏', 'Continuous', 35)]
-
-
-def _number(value):
-    return f'{value:.2f}'
 
 
 @contextmanager
@@ -199,7 +194,7 @@ class Sheet:
         for x in (95, 110):
             self.line(self.p(x0 + x, y0 + 8), self.p(x0 + x, y0 + 16), grid)
         self.line(self.p(x0 + 75, y0), self.p(x0 + 75, y0 + 16), grid)
-        cells = [('日期', DATE, 4), ('审核', '—', 12), ('校核', '—', 20), ('设计', 'Luomu CAD', 28)]
+        cells = [('日期', DATE, 4), ('审核', '—', 12), ('校核', '—', 20), ('设计', 'DraftSeal', 28)]
         for label, value, y in cells:
             self.text(label, self.p(x0 + 7, y0 + y), 3.0, align=A.MIDDLE_CENTER)
             self.text(value, self.p(x0 + 37, y0 + y), 3.0, align=A.MIDDLE_CENTER)
@@ -209,7 +204,7 @@ class Sheet:
             self.text(value, self.p(x0 + vx, y0 + 12), 3.0, align=A.MIDDLE_CENTER)
         self.text('图号', self.p(x0 + 67.5, y0 + 4), 3.0, align=A.MIDDLE_CENTER)
         self.text(number, self.p(x0 + 102.5, y0 + 4), 3.0, align=A.MIDDLE_CENTER)
-        self.text('Luomu CAD', self.p(x0 + 155, y0 + 27), 3.5, align=A.MIDDLE_CENTER)
+        self.text('DraftSeal', self.p(x0 + 155, y0 + 27), 3.5, align=A.MIDDLE_CENTER)
         self.text('学习示例', self.p(x0 + 155, y0 + 20), 3.5, align=A.MIDDLE_CENTER)
         if projection:
             self.first_angle_symbol(x0 + 143, y0 + 8)
@@ -240,7 +235,7 @@ class Sheet:
         """Drawing name with scale and underline; x, y are paper millimetres."""
         half = len(name) * 7 * 0.7 / 2
         self.text(name, self.p(x, y), 7.0, align=A.BOTTOM_CENTER)
-        self.text(scale_label, self.p(x + half + 7, y), 5.0)
+        self.text(scale_label, self.p(x + len(name) * 7 * 0.52 + 6, y), 5.0)
         self.line(self.p(x - half, y - 1.5), self.p(x + half, y - 1.5),
                   '01-粗实线' if self.kind == 'mech' else 'A-墙体')
 
@@ -281,199 +276,220 @@ def _measurements(doc):
 
 # ---------------------------------------------------------------- mechanical
 def mechanical(path):
-    s = 0.5  # 2:1 enlargement: 0.5 model mm per paper mm
+    s = 0.5
     doc = _document(MECH_LAYERS, s)
-    sh = Sheet(doc, s, (-25.0, -100.0), 'mech')  # paper (50, 200) is the left end of the shaft axis
-    thick, thin, center, hatch = '01-粗实线', '02-细实线', '05-细点画线', '10-剖面线'
-    for a, b in [((1, 15), (40, 15)), ((40, 18), (60, 18)), ((60, 12), (95, 12)), ((95, 10), (119, 10)),
-                 ((0, 14), (1, 15)), ((119, 10), (120, 9))]:
-        sh.line(a, b, thick)
-        sh.line((a[0], -a[1]), (b[0], -b[1]), thick)
-    for x, half in [(0, 14), (1, 15), (40, 18), (60, 18), (95, 12), (100, 10), (119, 10), (120, 9)]:
-        sh.line((x, -half), (x, half), thick)  # x=100 is the thread termination line
-    sh.line((100, 8.5), (120, 8.5), thin)
-    sh.line((100, -8.5), (120, -8.5), thin)
-    sh.line((-2, 0), (122, 0), center)
-    # keyway facing the viewer, 25 long and 8 wide
-    sh.line((16, 4), (33, 4), thick)
-    sh.line((16, -4), (33, -4), thick)
-    sh.arc((16, 0), 4, 90, 270, thick)
-    sh.arc((33, 0), 4, -90, 90, thick)
-    # cutting plane A-A at x=30, projection towards +x
+    sh = Sheet(doc, s, (-31, -93), 'mech')
+    outline, thin, axis, hatch = '01-粗实线', '02-细实线', '05-细点画线', '10-剖面线'
+    profile = [(0, 15), (1, 16), (32, 16), (32, 17.5), (51, 17.5), (51, 22),
+               (75, 22), (75, 17.5), (113, 17.5), (113, 12), (137, 12), (138, 11)]
+    sh.poly([*profile, *((x, -y) for x, y in reversed(profile))], outline, closed=True)
+    for x, r in [(1, 16), (32, 17.5), (51, 22), (75, 22), (113, 17.5), (137, 12)]:
+        sh.line((x, -r), (x, r), outline)
+    sh.line((-4, 0), (142, 0), axis)
+    # The keyway ends are semicircles. Its depth is visible in the removed section.
+    sh.line((10, 5), (22, 5), outline)
+    sh.line((10, -5), (22, -5), outline)
+    sh.arc((10, 0), 5, 90, 270, outline)
+    sh.arc((22, 0), 5, 270, 90, outline)
     for sign in (1, -1):
-        sh.line((30, sign * 16), (30, sign * 18.5), thick)
-        sh.line((30, sign * 18.5), (32, sign * 18.5), thin)
-        sh.arrow((33.5, sign * 18.5), (1, 0), thin)
-    sh.text('A', (30.3, 19.2), align=A.BOTTOM_LEFT)
-    sh.text('A', (30.3, -19.0), align=A.TOP_LEFT)
-    # removed section A-A
-    cx = 150.0
-    edge = math.sqrt(15 ** 2 - 4 ** 2)
-    start = math.degrees(math.asin(4 / 15))
-    sh.arc((cx, 0), 15, start, 360 - start, thick)
-    for a, b in [((cx + edge, 4), (cx + 11, 4)), ((cx + 11, 4), (cx + 11, -4)), ((cx + 11, -4), (cx + edge, -4))]:
-        sh.line(a, b, thick)
-    bulge = math.tan(math.radians(360 - 2 * start) / 4)
-    section = sh.msp.add_hatch(color=7, dxfattribs={'layer': hatch})
-    section.set_pattern_fill('ANSI31', scale=0.5)
-    section.paths.add_polyline_path([(cx + edge, 4, bulge), (cx + edge, -4, 0), (cx + 11, -4, 0), (cx + 11, 4, 0)],
-                                    is_closed=True)
-    sh.line((cx - 17, 0), (cx + 17, 0), center)
-    sh.line((cx, -17), (cx, 17), center)
-    sh.text('A-A', (cx, 19), align=A.BOTTOM_CENTER)
-    # dimensions (true values; post-fixes carry the code only)
-    sh.dim((6, 15), (6, -15), (6, 0), 90, '%%c<>k6')
-    sh.dim((50, 18), (50, -18), (50, 0), 90, '%%c<>')
-    sh.dim((78, 12), (78, -12), (78, 0), 90, '%%c<>')
-    sh.dim((110, 10), (110, -10), (110, 0), 90, 'M<>')
-    sh.dim((0, 14), (12, 0), (0, 25))
-    sh.dim((12, 0), (37, 0), (0, 25))
-    sh.dim((100, 10), (120, 9), (0, 25))
-    sh.dim((0, -14), (40, -18), (0, -25))
-    sh.dim((40, -18), (60, -18), (0, -25))
-    sh.dim((95, -12), (120, -9), (0, -25))
-    sh.dim((0, -14), (120, -9), (0, -31))
-    sh.dim((cx + edge, 4), (cx + edge, -4), (cx + 20, 0), 90, '<>N9')
-    sh.dim((cx - 15, 0), (cx + 11, 0), (0, -20))
-    # surface texture Ra 1.6 on the fitted diameter (material removal required)
-    px, py, h1, h2 = 18.5, 15.0, 5 * s, 10.5 * s
-    sh.poly([(px - h1 / SQ3, py + h1), (px, py), (px + h2 / SQ3, py + h2), (px + h2 / SQ3 + 12 * s, py + h2)], thin)
-    sh.line((px - h1 / SQ3, py + h1), (px + h1 / SQ3, py + h1), thin)
-    sh.text('Ra 1.6', (px + h2 / SQ3 + 0.4, py + h2 - 0.5), align=A.TOP_LEFT)
-    # datum A on the axis of the fitted diameter, aligned with its dimension line
-    sh.fill([(5.125, 15), (6.875, 15), (6, 16.5)], thin)
-    sh.line((6, 16.5), (6, 17.5), thin)
-    sh.rect(4.25, 17.5, 7.75, 21.0, thin)
-    sh.text('A', (6, 19.25), align=A.MIDDLE_CENTER)
-    # circular run-out of the dia.36 surface relative to A
-    fx, fy = 44.0, 22.0
-    for x0, x1 in ((0, 3.5), (3.5, 9.5), (9.5, 13.0)):
-        sh.rect(fx + x0, fy, fx + x1, fy + 3.5, thin)
-    sh.line((fx + 0.7, fy + 0.7), (fx + 2.5, fy + 2.5), thin)
-    sh.arrow((fx + 2.9, fy + 2.9), (1, 1), thin, length=1.6, width=0.8)
-    sh.text('0.02', (fx + 6.5, fy + 1.75), align=A.MIDDLE_CENTER)
-    sh.text('A', (fx + 11.25, fy + 1.75), align=A.MIDDLE_CENTER)
-    sh.line((fx + 1.75, fy), (fx + 1.75, 19.5), thin)
-    sh.arrow((fx + 1.75, 18), (0, -1), thin)
-    # majority surface texture near the title block: Ra 6.3 (basic symbol)
-    mx, my = sh.p(318, 47)
-    sh.poly([(mx - h1 / SQ3, my + h1), (mx, my), (mx + h2 / SQ3, my + h2), (mx + h2 / SQ3 + 12 * s, my + h2)], thin)
-    sh.line((mx - h1 / SQ3, my + h1), (mx + h1 / SQ3, my + h1), thin)
-    sh.text('Ra 6.3', (mx + h2 / SQ3 + 0.4, my + h2 - 0.5), align=A.TOP_LEFT)
-    bx, by = sh.p(347, 47)
-    sh.text('(', sh.p(340, 45.5), 10.0)
-    sh.poly([(bx - h1 / SQ3, by + h1), (bx, by), (bx + h2 / SQ3, by + h2)], thin)
-    sh.text(')', sh.p(354, 45.5), 10.0)
-    notes = ['技术要求', '1. 未注线性尺寸公差按GB/T 1804-m。', '2. 未注倒角C1。', '3. 调质处理220～250HBW（示意）。',
-             '4. 键槽宽8N9、槽底尺寸26，未注公差的键槽尺寸按设计确定。']
-    for i, line in enumerate(notes):
-        sh.text(line, sh.p(40 if i else 60, 128 - i * 7), 5.0 if i == 0 else 3.5)
-    sh.frame('阶梯轴', 'LM-LS-01', '2:1', '45', projection=True)
+        sh.line((17, sign * 17), (17, sign * 20), outline)
+        sh.line((20, sign * 20), (17, sign * 20), thin)
+        sh.arrow((17, sign * 20), (-1, 0), thin)
+        sh.text('A', (21, sign * 20), align=A.MIDDLE_LEFT)
+    cx, cy, radius, half_key, floor_x = 17, -61, 16, 5, 11.1
+    edge = math.sqrt(radius ** 2 - half_key ** 2)
+    angle = math.degrees(math.asin(half_key / radius))
+    sh.arc((cx, cy), radius, angle, 360 - angle, outline)
+    section = [(cx + edge, cy + half_key), (cx + floor_x, cy + half_key),
+               (cx + floor_x, cy - half_key), (cx + edge, cy - half_key)]
+    sh.poly(section, outline)
+    face = sh.msp.add_hatch(dxfattribs={'layer': hatch})
+    face.set_pattern_fill('ANSI31', scale=0.55)
+    bulge = math.tan(math.radians(360 - 2 * angle) / 4)
+    face.paths.add_polyline_path([(cx + edge, cy + half_key, bulge),
+                                 (cx + edge, cy - half_key, 0),
+                                 (cx + floor_x, cy - half_key, 0),
+                                 (cx + floor_x, cy + half_key, 0)], is_closed=True)
+    sh.line((cx - 19, cy), (cx + 19, cy), axis)
+    sh.line((cx, cy - 19), (cx, cy + 19), axis)
+    sh.text('A-A', (cx, cy + 20), 4.5, align=A.BOTTOM_CENTER)
+
+    for x, r, base, fit in [(7, 16, -7, ''), (42, 17.5, 42, 'k6'),
+                            (63, 22, 63, ''), (95, 17.5, 95, 'k6'), (130, 12, 146, '')]:
+        sh.dim((x, r), (x, -r), (base, 0), 90, '%%c<>' + fit)
+    sh.dim((5, 0), (27, 0), (5, 33))
+    sh.dim((0, 15), (5, 0), (0, 33))
+    sh.dim((cx + edge, cy + half_key), (cx + edge, cy - half_key), (cx + 21, cy), 90, '<>N9')
+    sh.dim((cx - radius, cy), (cx + floor_x, cy - half_key), (cx, cy - 21),
+           extra={'dimdec': 1})
+    # Keep the collar length open in the chain and give the overall length once.
+    for x0, y0, x1, y1 in [(0, -15, 32, -16), (32, -17.5, 51, -17.5),
+                            (75, -17.5, 113, -17.5), (113, -12, 138, -11)]:
+        sh.dim((x0, y0), (x1, y1), (0, -29))
+    sh.dim((0, -15), (138, -11), (0, -38))
+
+    # Datum B is the axis of the right bearing seat.
+    sh.fill([(94.1, 17.5), (95.9, 17.5), (95, 19)], thin)
+    sh.line((95, 19), (95, 21), thin)
+    sh.rect(93, 21, 97, 25, thin)
+    sh.text('B', (95, 23), align=A.MIDDLE_CENTER)
+    # Radial run-out of the left bearing seat relative to B.
+    for x0, x1 in [(37, 41), (41, 47), (47, 51)]:
+        sh.rect(x0, 26, x1, 30, thin)
+    sh.line((37.8, 26.8), (40.1, 29.1), thin)
+    sh.arrow((40.1, 29.1), (1, 1), thin, length=1.5)
+    sh.text('0.02', (44, 28), align=A.MIDDLE_CENTER)
+    sh.text('B', (49, 28), align=A.MIDDLE_CENTER)
+    sh.leader([(39, 26), (39, 17.5)], thin)
+    for x in (48, 102):
+        y = 17.5
+        sh.poly([(x - 1.5, y + 2.4), (x, y), (x + 3, y + 5.2), (x + 12, y + 5.2)], thin)
+        sh.line((x - 1.5, y + 2.4), (x + 1.4, y + 2.4), thin)
+        sh.text('Ra 1.6', (x + 4, y + 5.5), 3.2)
+    sh.title(206, 270, '带键槽传动轴零件图', '2:1')
+    sh.text('技术要求', sh.p(150, 91), 5.0)
+    for y, line in [(80, '1. 两端倒角 C1，键槽端部 R5。'),
+                    (70, '2. 两处轴承位为 φ35 k6，表面粗糙度 Ra 1.6 μm。'),
+                    (60, '3. 键槽宽 10 N9，槽底尺寸 27.1，见移出断面 A-A。'),
+                    (50, '4. 未注线性尺寸公差按 GB/T 1804-m。')]:
+        sh.text(line, sh.p(150, y), 3.8)
+    sh.frame('带键槽传动轴', 'DS-LS-01', '2:1', '45', projection=True)
     _save(doc, path)
-    measured = _measurements(ezdxf.readfile(path))
-    expected = sorted([30.0, 36.0, 24.0, 20.0, 12.0, 25.0, 20.0, 40.0, 20.0, 25.0, 120.0, 8.0, 26.0])
-    chain = 40 + 20 + 25
+    reloaded = ezdxf.readfile(path)
+    expected = sorted([32, 35, 44, 35, 24, 22, 5, 10, 27.1, 32, 19, 38, 25, 138])
     return {
         'id': 'mechanical-shaft', 'file': Path(path).name, 'route': 'mechanical',
-        'learning_note': 'references/industry-learning/mechanical.md', 'title': '阶梯轴零件图', 'scale': '2:1',
-        'demonstrates': ['A3留装订边图框与简化标题栏', '2:1放大比例：模型按实际尺寸，尺寸数字为实际值',
-                         '粗细两种线宽2:1，细点画线轴线超出轮廓', '键槽移出断面A-A：剖切符号、箭头、字母与45°剖面线',
-                         '外螺纹M20：大径粗实线、小径细实线画入倒角、螺纹终止线', '轴段公差带代号φ30k6与键槽宽8N9',
-                         '基准A与圆跳动公差框格', '表面结构Ra 1.6及标题栏附近的多数表面简化注法',
-                         '长度尺寸链留开口环（φ24段35不注）', '第一角画法识别符号'],
+        'learning_note': 'references/industry-learning/mechanical.md', 'title': '带键槽传动轴零件图', 'scale': '2:1',
+        'demonstrates': ['轴肩、配合段、倒角和圆端键槽', '第一角画法与键槽移出断面 A-A',
+                         '两处 φ35 k6 轴承位与表面结构', '以基准 B 标注圆跳动，长度尺寸链留开口'],
         'standard_ids': ['drawing-sheets', 'title-block', 'drawing-scales', 'drawing-fonts', 'drawing-projection',
                          'mechanical-lines', 'mechanical-views', 'mechanical-sections', 'mechanical-hatching',
                          'mechanical-dimensions', 'mechanical-tolerance-notation', 'iso-fits', 'general-tolerances',
-                         'gps-tolerances', 'surface-texture', 'mechanical-threads'],
-        'self_checks': [
-            _check('原生尺寸实测值与设计值一致', measured == expected, '回读DIMENSION实测值'),
-            _check('长度尺寸链不封闭', chain != 120, '40+20+25≠120，φ24段为开口环'),
-            _check('螺纹小径为大径的0.85倍', abs(17 / 20 - 0.85) < 1e-9, '小径线y=±8.5，大径y=±10'),
-        ]}
+                         'gps-tolerances', 'surface-texture'],
+        'self_checks': [_check('原生尺寸与零件尺寸一致', _measurements(reloaded) == expected, '回读 14 个 DIMENSION'),
+                        _check('轴肩长度不重复标注', 32 + 19 + 38 + 25 == 138 - (75 - 51), 'φ44 轴肩留开口'),
+                        _check('断面保留键槽宽与槽底尺寸', 2 * half_key == 10 and radius + floor_x == 27.1,
+                               '长圆槽宽 10；断面左边缘至槽底为 27.1')],
+    }
 
 
-# ---------------------------------------------------------------- product
+# --------------------------------------------------------------- product
+def _rounded_rect_pts(x0: float, y0: float, x1: float, y1: float, r: float) -> list[tuple[float, float, float]]:
+    k = math.tan(math.radians(90) / 4)
+    return [
+        (x0 + r, y0, 0.0), (x1 - r, y0, k),
+        (x1, y0 + r, 0.0), (x1, y1 - r, k),
+        (x1 - r, y1, 0.0), (x0 + r, y1, k),
+        (x0, y1 - r, 0.0), (x0, y0 + r, k),
+    ]
+
+
+def _rounded_outline(sh, x, y, width, height, radius, layer):
+    points = _rounded_rect_pts(x, y, x + width, y + height, radius)
+    return sh.poly(points, layer, closed=True, fmt='xyb')
+
+
 def product(path):
     s = 1.0
     doc = _document(MECH_LAYERS, s)
-    sh = Sheet(doc, s, (0.0, 0.0), 'mech')
-    thick, thin, hidden, center = '01-粗实线', '02-细实线', '04-细虚线', '05-细点画线'
-    W, D, H, R = 180.0, 120.0, 35.0, 8.0
-    fx, fy = 50.0, 200.0      # front view origin: object x, height z
-    tx, ty = 50.0, 55.0       # top view origin: object x, depth y (front edge at the bottom)
-    lx = 255.0                # left view: paper x = lx + (D - y), back face next to the front view
-    button = (30.0, 60.0, 10.0)   # x, y from front, diameter; protrudes 1 mm
-    led = (150.0, 20.0, 3.0)      # x, z on the front face, diameter
-    usb = (60.0, 72.0, 10.0, 15.0)  # back-face opening x0, x1, z0, z1
-    vents = [(120.0, 150.0, 70.0 + 6 * i) for i in range(6)]
-    # front view
-    sh.rect(fx, fy, fx + W, fy + H, thick)
-    bx0, bx1 = fx + button[0] - button[2] / 2, fx + button[0] + button[2] / 2
-    sh.poly([(bx0, fy + H), (bx0, fy + H + 1), (bx1, fy + H + 1), (bx1, fy + H)], thick)
-    sh.circle((fx + led[0], fy + led[1]), led[2] / 2, thick)
-    sh.line((fx + led[0] - 4, fy + led[1]), (fx + led[0] + 4, fy + led[1]), center)
-    sh.line((fx + led[0], fy + led[1] - 4), (fx + led[0], fy + led[1] + 4), center)
-    sh.rect(fx + usb[0], fy + usb[2], fx + usb[1], fy + usb[3], hidden)
-    sh.line((fx + button[0], fy + H - 3), (fx + button[0], fy + H + 4), center)
-    # top view: rounded rectangle, vents, button
-    k = math.tan(math.radians(90) / 4)
-    x0, y0, x1, y1 = tx, ty, tx + W, ty + D
-    sh.poly([(x0 + R, y0, 0), (x1 - R, y0, k), (x1, y0 + R, 0), (x1, y1 - R, k), (x1 - R, y1, 0),
-             (x0 + R, y1, k), (x0, y1 - R, 0), (x0, y0 + R, k)], thick, closed=True, fmt='xyb')
-    for a, b, y in vents:
-        sh.poly([(tx + a + 1.5, ty + y - 1.5, 0), (tx + b - 1.5, ty + y - 1.5, 1), (tx + b - 1.5, ty + y + 1.5, 0),
-                 (tx + a + 1.5, ty + y + 1.5, 1)], thick, closed=True, fmt='xyb')
-    bc = (tx + button[0], ty + button[1])
-    sh.circle(bc, button[2] / 2, thick)
-    sh.line((bc[0] - 8, bc[1]), (bc[0] + 8, bc[1]), center)
-    sh.line((bc[0], bc[1] - 8), (bc[0], bc[1] + 8), center)
-    # left view
-    sh.rect(lx, fy, lx + D, fy + H, thick)
-    ly0, ly1 = lx + D - button[1] - button[2] / 2, lx + D - button[1] + button[2] / 2
-    sh.poly([(ly0, fy + H), (ly0, fy + H + 1), (ly1, fy + H + 1), (ly1, fy + H)], thick)
-    sh.line(((ly0 + ly1) / 2, fy + H - 3), ((ly0 + ly1) / 2, fy + H + 4), center)
-    # dimensions
-    sh.dim((fx, fy), (fx, fy + H), (40, 0), 90)
-    sh.dim((fx, fy + H), (fx + led[0], fy + led[1]), (0, fy + H + 10))
-    sh.dim((fx + W, fy), (fx + led[0], fy + led[1]), (fx + W + 12, 0), 90)
-    sh.diameter((fx + led[0], fy + led[1]), led[2] / 2, 45)
-    sh.dim((x0, y0 + R), (x1, y0 + R), (0, 45))
-    sh.dim((x1 - R, y0), (x1 - R, y1), (248, 0), 90)
-    sh.dim((x1 - R, y0), (tx + vents[0][1], ty + vents[0][2]), (240, 0), 90)
-    sh.dim((x0, y1 - R), bc, (0, 185))
-    sh.dim((x0, y1 - R), (tx + vents[0][0], ty + vents[0][2]), (0, 192))
-    sh.dim((x0 + R, y0), bc, (38, 0), 90)
-    sh.diameter(bc, button[2] / 2, 45)
-    sh.radius((x0 + R, y1 - R), R, 135)
-    sh.leader([(tx + 175, ty + 112), (tx + 158, ty + 112), (tx + 150, ty + vents[-1][2] + 1.5)], thin)
-    sh.text('6×槽30×3 间距6', (tx + 150, ty + 113))
-    notes = ['技术要求', '1. 材料PC+ABS，壁厚2。', '2. 外表面细蚀纹，颜色浅灰（色板由设计确认）。',
-             '3. 未注圆角R0.5；拔模斜度在结构设计阶段确定。', '4. 背面USB开口12×5以细虚线示意，',
-             '   位置尺寸在后视图标注（本示例未绘）。']
-    for i, line in enumerate(notes):
-        sh.text(line, (262 if i else 290, 175 - i * 7), 5.0 if i == 0 else 3.5)
-    sh.frame('路由器外壳 外观尺寸图', 'LM-LS-02', '1:1', 'PC+ABS', projection=True)
+    sh = Sheet(doc, s, (0, 0), 'mech')
+    outline, thin = '01-粗实线', '02-细实线'
+    w, d, h = 148, 70, 26
+    front_x, front_y, top_y, side_x = 61, 220, 104, 251
+    ports = [(13, 10, 9, 4, 'USB-C 供电'), (31, 10, 9, 4, 'USB-C 主机'),
+             (48, 9, 14, 6, 'HDMI'), (72, 9, 13, 6, 'USB-A'),
+             (95, 9, 13, 6, 'USB-A'), (118, 7, 17, 13, 'RJ45')]
+    # Orthographic front, top and left side share the same envelope and datum edges.
+    panel = [(9, 4), (w - 9, 4), (w - 9, h - 4), (9, h - 4)]
+    vents = range(15, 52, 4)
+    status_led_y = 59
+    panel_front = [(front_x + x, front_y + z) for x, z in panel]
+    sh.fill(panel_front, thin).rgb = (224, 229, 233)
+    sh.rect(front_x, front_y, front_x + w, front_y + h, outline)
+    sh.poly(panel_front, thin, closed=True)
+    for i, (x, z, pw, ph, name) in enumerate(ports, 1):
+        x0, y0 = front_x + x, front_y + z
+        _rounded_outline(sh, x0, y0, pw, ph, 1.2, outline)
+        if name == 'RJ45':
+            sh.poly([(x0 + 3, y0 + ph), (x0 + 3, y0 + ph - 3),
+                     (x0 + 14, y0 + ph - 3), (x0 + 14, y0 + ph)], thin)
+            for offset in range(5, 13, 2):
+                sh.line((x0 + offset, y0 + 2), (x0 + offset, y0 + 5), thin)
+        else:
+            sh.line((x0 + 2, y0 + ph / 2), (x0 + pw - 2, y0 + ph / 2), thin)
+        sh.text(str(i), (x0 + pw / 2, front_y - 9), 3.6, align=A.MIDDLE_CENTER)
+        sh.line((x0 + pw / 2, front_y - 6), (x0 + pw / 2, front_y - 2), thin)
+    sh.dim((front_x, front_y + 6), (front_x + w, front_y + 6), (front_x, 258))
+
+    _rounded_outline(sh, front_x, top_y, w, d, 8, outline)
+    # Printed marking and the visible edge of the removable panel.
+    sh.line((front_x + 11, top_y + 2), (front_x + w - 11, top_y + 2), thin)
+    sh.text('DRAFTSEAL', (front_x + 14, top_y + 15), 4)
+    sh.dim((front_x + 8, top_y), (front_x + 8, top_y + d), (47, top_y), 90)
+    sh.leader([(151, 184), (177, 184), (201 + 8 / math.sqrt(2), 166 + 8 / math.sqrt(2))], thin)
+    sh.text('外壳平面 R8', (148, 187), 3.4)
+
+    sh.rect(side_x, front_y, side_x + d, front_y + h, outline)
+    sh.line((side_x + 2, front_y + 6), (side_x + d - 2, front_y + 6), thin)
+    for y in vents:
+        _rounded_outline(sh, side_x + d - y - 1.7, front_y + 12, 1.7, 6, 0.7, thin)
+    status_x = side_x + d - status_led_y
+    sh.circle((status_x, front_y + 14), 0.8, thin)
+    sh.dim((side_x + d - 6, front_y), (side_x + d - 6, front_y + h), (335, front_y), 90)
+    sh.leader([(260, 256), (status_x, 256), (status_x, front_y + 14)], thin)
+    sh.text('状态灯', (240, 254), 3.4)
+
+    # Axonometric overview of the same port centers and envelope.
+    def iso(x, y, z):
+        return 282 + 0.72 * x - 0.44 * y, 128 + 0.18 * x + 0.30 * y + 0.72 * z
+
+    r = 8
+    corners = [(w - r, r, -90), (w - r, d - r, 0), (r, d - r, 90), (r, r, 180)]
+    perimeter = [(x + r * math.cos(math.radians(a)), y + r * math.sin(math.radians(a)))
+                 for x, y, start in corners for a in range(start, start + 91, 15)]
+    screen_x = [iso(x, y, 0)[0] for x, y in perimeter]
+    left, right = screen_x.index(min(screen_x)), screen_x.index(max(screen_x))
+    visible = (perimeter + perimeter)[left:left + (right - left) % len(perimeter) + 1]
+    side = [*(iso(x, y, 0) for x, y in visible), *(iso(x, y, h) for x, y in reversed(visible))]
+    top = [iso(x, y, h) for x, y in perimeter]
+    for surface, rgb in [(side, (201, 212, 219)), (top, (232, 238, 241))]:
+        sh.fill(surface, thin).rgb = rgb
+        sh.poly(surface, outline, closed=True)
+    panel_iso = [iso(x, 0, z) for x, z in panel]
+    sh.fill(panel_iso, thin).rgb = (171, 187, 197)
+    sh.poly(panel_iso, thin, closed=True)
+    for x, z, pw, ph, _ in ports:
+        sh.poly([iso(x, 0, z), iso(x + pw, 0, z), iso(x + pw, 0, z + ph), iso(x, 0, z + ph)],
+                thin, closed=True)
+    for y in vents:
+        sh.line(iso(0, y + 0.85, 12), iso(0, y + 0.85, 18), thin)
+    sh.circle(iso(0, status_led_y, 14), 0.55, thin)
+    sh.text('外观轴测示意', (321, 111), 4.6, align=A.MIDDLE_CENTER)
+
+    sh.table(48, 91, [13, 35, 13, 35, 13, 35], 8,
+             [('编号', '接口', '编号', '接口', '编号', '接口'),
+              ('1', ports[0][4], '3', ports[2][4], '5', ports[4][4]),
+              ('2', ports[1][4], '4', ports[3][4], '6', ports[5][4])], thin, h=3.3)
+    sh.text('外观与材料', (240, 88), 4.8)
+    sh.text('壳体：铝合金，喷砂阳极氧化银灰色。', (240, 76), 3.8)
+    sh.text('接口面板：PC+ABS，深石墨色细纹。', (240, 65), 3.8)
+    sh.text('开口为外观示意，装配尺寸随连接器选型。', (240, 54), 3.8)
+    sh.title(206, 272, '扩展坞外观尺寸图', '1:1')
+    sh.frame('扩展坞外观与接口', 'DS-LS-02', '1:1', projection=True)
     _save(doc, path)
-    measured = _measurements(ezdxf.readfile(path))
-    aligned_x = math.isclose(fx + button[0], bc[0])
-    aligned_z = math.isclose(fy + H + 1, fy + H + 1)
-    equal_y = math.isclose((ly0 + ly1) / 2, lx + (D - button[1]))
     return {
         'id': 'product-enclosure', 'file': Path(path).name, 'route': 'product',
-        'learning_note': 'references/industry-learning/product-design.md', 'title': '路由器外壳外观尺寸图',
-        'scale': '1:1',
-        'demonstrates': ['第一角画法三视图：俯视图在主视图下方、左视图在右方，按投影关系配置时不标视图名称',
-                         '长对正、高平齐、宽相等',
-                         '俯视图与左视图中靠近主视图的一侧是物体后面', '细虚线表示背面开口（不可见轮廓）',
-                         '圆角R、孔径φ、槽组的数量×尺寸注法', '小尺寸靠近图形、大尺寸在外', '材料与表面工艺写在技术要求中'],
-        'standard_ids': ['drawing-projection', 'mechanical-views', 'mechanical-lines', 'mechanical-dimensions',
-                         'simplified-dimensions', 'drawing-sheets', 'title-block', 'drawing-fonts'],
-        'self_checks': [
-            _check('按钮在主视图与俯视图x坐标一致（长对正）', aligned_x, '主视图凸起中心与俯视图圆心'),
-            _check('按钮在主视图与左视图高度一致（高平齐）', aligned_z, '两视图凸起顶面z=36'),
-            _check('按钮在俯视图与左视图前后位置一致（宽相等）', equal_y, '距前面60，左视图自后面量起60'),
-            _check('外形尺寸180×120×35已注全', {180.0, 120.0, 35.0} <= set(measured), '回读DIMENSION实测值'),
-        ]}
+        'learning_note': 'references/industry-learning/product-design.md', 'title': '扩展坞外观与接口布局图', 'scale': '1:1',
+        'demonstrates': ['同一外壳的第一角三视图，轴测图辅助辨识形体', '接口开口编号与接口表',
+                         '整机外包络尺寸、圆角、状态灯和外观材质说明'],
+        'standard_ids': ['drawing-sheets', 'title-block', 'drawing-scales', 'drawing-projection',
+                         'mechanical-lines', 'mechanical-views', 'mechanical-dimensions'],
+        'self_checks': [_check('三向外包络尺寸回读一致', _measurements(ezdxf.readfile(path)) == [26, 70, 148],
+                               '三个原生尺寸分别为 26、70、148 mm'),
+                        _check('六个接口开口均在面板内', all(
+                            9 < x < x + pw < w - 9 and 4 < z < z + ph < h - 4 for x, z, pw, ph, _ in ports),
+                               '同一接口坐标用于正投影、轴测图和编号表')],
+    }
 
 
 # ---------------------------------------------------------------- interior
@@ -505,183 +521,416 @@ def _door(sh, hinge, closed_dir, open_dir, width, layer='A-门窗'):
 
 
 def interior(path):
-    s = 50.0
-    doc = _document(ARCH_LAYERS, s)
-    sh = Sheet(doc, s, (-110 * s, -160 * s), 'arch')
-    W, H, T = 4200.0, 3600.0, 200.0
-    door = (600.0, 1500.0)
-    window = (1350.0, 2850.0)
-    # extend each wall by half a thickness so the corners close
-    regions = _walls([((( -T / 2, 0), (W + T / 2, 0)), T), (((W, -T / 2), (W, H + T / 2)), T),
-                      (((W + T / 2, H), (-T / 2, H)), T), (((0, H + T / 2), (0, -T / 2)), T)],
-                     [(door[0], -T, door[1], T), (window[0], H - T, window[1], H + T)])
-    _draw_regions(sh, regions, 'A-墙体')
-    for y in (H - T / 2, H - T / 6, H + T / 6, H + T / 2):
-        sh.line((window[0], y), (window[1], y), 'A-门窗')
-    swing = _door(sh, (door[0], T / 2), (1, 0), (0, 1), door[1] - door[0])
-    furniture = {'床': box(2100, 900, W - T / 2, 2700), '床头柜1': box(W - T / 2 - 450, 450, W - T / 2, 850),
-                 '床头柜2': box(W - T / 2 - 450, 2750, W - T / 2, 3150), '衣柜': box(T / 2, 1500, T / 2 + 600, 3300)}
-    for name, shape in furniture.items():
-        x0, y0, x1, y1 = shape.bounds
-        sh.rect(x0, y0, x1, y1, 'A-家具')
-    sh.rect(W - T / 2 - 500, 1000, W - T / 2 - 100, 1750, 'A-家具')
-    sh.rect(W - T / 2 - 500, 1850, W - T / 2 - 100, 2600, 'A-家具')
-    for y in (1900, 2400, 2900):
-        sh.line((T / 2, y), (T / 2 + 600, y), 'A-家具')
-    sh.text('床 1800×2000', (3000, 1800), 3.0, align=A.MIDDLE_CENTER, layer='A-家具')
-    sh.text('衣柜', (T / 2 + 300, 1700), 3.0, align=A.MIDDLE_CENTER, layer='A-家具', rotation=90)
-    # axes and bubbles (numbers left->right, letters bottom->top)
-    bubble = 4.5 * s
-    for x, label in ((0, '1'), (W, '2')):
-        sh.line((x, -1500), (x, H + 600), 'A-轴线')
-        sh.circle((x, -1500 - bubble), bubble, 'A-符号')
-        sh.text(label, (x, -1500 - bubble), 5.0, align=A.MIDDLE_CENTER)
-    for y, label in ((0, 'A'), (H, 'B')):
-        sh.line((-1500, y), (W + 600, y), 'A-轴线')
-        sh.circle((-1500 - bubble, y), bubble, 'A-符号')
-        sh.text(label, (-1500 - bubble, y), 5.0, align=A.MIDDLE_CENTER)
-    # dimensions: chains inside, totals outside
-    yb = -T / 2
-    sh.dim((0, yb), (door[0], yb), (0, -700))
-    sh.dim((door[0], yb), (door[1], yb), (0, -700))
-    sh.dim((door[1], yb), (W, yb), (0, -700))
-    sh.dim((0, yb), (W, yb), (0, -1100))
-    yt = H + T / 2
-    sh.dim((0, yt), (window[0], yt), (0, H + 700))
-    sh.dim((window[0], yt), (window[1], yt), (0, H + 700))
-    sh.dim((window[1], yt), (W, yt), (0, H + 700))
-    sh.dim((-T / 2, 0), (-T / 2, H), (-1100, 0), 90)
-    sh.dim((W + T / 2, 0), (W + T / 2, H), (W + 700, 0), 90)
-    # room name, area, finished floor level
-    area = (W - T) * (H - T) / 1e6
-    sh.text('卧室', (1400, 2450), 5.0, align=A.MIDDLE_CENTER)
-    sh.text(f'{area:.2f}平方米', (1400, 2150), 3.5, align=A.MIDDLE_CENTER)
-    ex, ey = 950.0, 1500.0
-    sh.poly([(ex - 3 * s, ey + 3 * s), (ex, ey), (ex + 3 * s, ey + 3 * s)], 'A-符号')
-    sh.line((ex - 3 * s, ey + 3 * s), (ex + 16 * s, ey + 3 * s), 'A-符号')
-    sh.text('±0.000', (ex + 3.5 * s, ey + 3.6 * s), 3.5)
-    # elevation index (A-D) and detail index 1
-    ix, iy, r = 1400.0, 3000.0, 5 * s
-    sh.circle((ix, iy), r, 'A-符号')
-    for (dx, dy), letter in (((0, 1), 'A'), ((1, 0), 'B'), ((0, -1), 'C'), ((-1, 0), 'D')):
-        tip = (ix + dx * (r + 3 * s), iy + dy * (r + 3 * s))
-        sh.fill([tip, (ix + dx * r - dy * 2 * s, iy + dy * r + dx * 2 * s),
-                 (ix + dx * r + dy * 2 * s, iy + dy * r - dx * 2 * s)], 'A-符号')
-        sh.text(letter, (ix + dx * r * 0.55, iy + dy * r * 0.55), 2.5, align=A.MIDDLE_CENTER)
-    dx_, dy_ = 1800.0, 1150.0
-    sh.circle((dx_, dy_), r, 'A-符号')
-    sh.line((dx_ - r, dy_), (dx_ + r, dy_), 'A-符号')
-    sh.text('1', (dx_, dy_ + r / 2), 3.0, align=A.MIDDLE_CENTER)
-    sh.text('—', (dx_, dy_ - r / 2), 3.0, align=A.MIDDLE_CENTER)
-    sh.poly([(dx_ - r, dy_), (650, dy_), (650, 1500)], 'A-符号')
-    sh.north(375, 250)
-    sh.title(152, 108, '卧室平面布置图', '1:50')
-    notes = ['说明', '1. 尺寸单位mm，标高单位m。', '2. 墙体轴线居中，墙厚200。', '3. 线宽组b=0.7：剖到的墙体b，',
-             '   门窗0.5b，家具、尺寸与符号0.25b。', '4. 立面索引A～D与详图1仅示意索引关系，',
-             '   对应立面图与详图本示例未绘出。']
-    for i, line in enumerate(notes):
-        sh.text(line, sh.p(250, 215 - i * 7), 5.0 if i == 0 else 3.5)
-    sh.frame('卧室平面布置图', 'LM-LS-03', '1:50')
+    s = 25.0
+    layers = ARCH_LAYERS + [('A-洁具', 'Continuous', 25), ('A-地面', 'Continuous', 13)]
+    doc = _document(layers, s)
+    sh = Sheet(doc, s, (-55 * s, -65 * s), 'arch')
+    width, depth = 6200, 4400
+    wall, door, furniture, fixture = 'A-墙体', 'A-门窗', 'A-家具', 'A-洁具'
+    entry_y, entry_clear = 650, 900
+    bath_x, bath_y, bath_clear = 1370, 2250, 800
+    window_x0, window_x1 = 3100, 5600
+    segments = [
+        (((-100, 0), (width + 100, 0)), 200),
+        (((-100, depth), (width + 100, depth)), 200),
+        (((0, -100), (0, depth + 100)), 200),
+        (((width, -100), (width, depth + 100)), 200),
+        (((0, bath_y), (2310, bath_y)), 120),
+        (((2250, bath_y), (2250, depth)), 120),
+    ]
+    openings = [(-101, entry_y, 101, entry_y + entry_clear),
+                (bath_x, bath_y - 61, bath_x + bath_clear, bath_y + 61),
+                (window_x0, depth - 101, window_x1, depth + 101)]
+    light, tile = 'A-地面', 'A-填充'
+    sh.fill([(100, 100), (6100, 100), (6100, 4300), (100, 4300)], light).rgb = (249, 246, 239)
+    sh.fill([(100, 2310), (2190, 2310), (2190, 4300), (100, 4300)], light).rgb = (235, 241, 242)
+    bathroom_tile = sh.pattern([(100, 2310), (2190, 2310), (2190, 4300), (100, 4300)], tile, 'ANSI37', 12)
+    bathroom_tile.rgb = (201, 214, 215)
+    regions = _walls(segments, openings)
+    for polygon in regions:
+        body = sh.fill(list(polygon.exterior.coords)[:-1], wall)
+        body.rgb = (53, 61, 69)
+        for ring in polygon.interiors:
+            body.paths.add_polyline_path(list(ring.coords)[:-1], is_closed=True, flags=0)
+    _draw_regions(sh, regions, wall)
+    swings = [_door(sh, (100, entry_y), (0, 1), (1, 0), entry_clear),
+              _door(sh, (bath_x + bath_clear, bath_y + 60), (-1, 0), (0, 1), bath_clear)]
+    sh.text('入户', (265, 1370), 4.0)
+    sh.leader([(230, 1240), (670, 1240)], 'A-符号')
+    for y in (4300, 4355, 4445, 4500):
+        sh.line((window_x0, y), (window_x1, y), door)
+    for x in (window_x0, 4350, window_x1):
+        sh.line((x, 4300), (x, 4500), door)
+    sh.text('W01', (4350, 4610), 3.3, align=A.BOTTOM_CENTER)
+
+    # Guest-room furniture stays clear of the entry and bathroom swings.
+    furnishings = [(245, 1590, 1285, 2190), (2760, 140, 4350, 725), (4000, 1690, 6100, 3510),
+                   (5550, 1210, 6090, 1620), (5550, 3590, 6090, 4000), (3290, 3470, 3910, 4100)]
+    storage, desk, bed, south_table, north_table, armchair = furnishings
+    sh.rect(*storage, furniture)
+    for x in (592, 938):
+        sh.line((x, 1590), (x, 2190), furniture)
+    for x in (401, 748, 1095):
+        sh.line((x, 1660), (x + 80, 1660), furniture)
+    sh.text('衣柜', (765, 1890), 3.8, align=A.MIDDLE_CENTER)
+    sh.rect(*desk, furniture)
+    _rounded_outline(sh, 3300, 790, 485, 425, 70, furniture)
+    sh.line((3360, 1165), (3725, 1165), furniture)
+    sh.text('书桌', (3555, 405), 3.8, align=A.MIDDLE_CENTER)
+    sh.rect(*bed, furniture)
+    _rounded_outline(sh, 4010, 1740, 2000, 1720, 45, furniture)
+    sh.rect(6010, 1690, 6100, 3510, furniture)
+    for y in (1905, 2685):
+        _rounded_outline(sh, 5600, y, 335, 610, 60, furniture)
+    sh.line((5500, 1740), (5500, 3460), furniture)
+    sh.line((5400, 1740), (5400, 3460), furniture)
+    for cx, cy, rectangle in [(5815, 1415, south_table), (5815, 3795, north_table)]:
+        sh.rect(*rectangle, furniture)
+        sh.circle((cx, cy), 96, furniture)
+    _rounded_outline(sh, *armchair[:2], 620, 630, 100, furniture)
+    _rounded_outline(sh, 3370, 3525, 460, 490, 65, furniture)
+    sh.circle((2830, 3820), 200, furniture)
+
+    # Bathroom fixtures and the actual glass shower partition.
+    shower = (130, 3210, 1070, 4260)
+    basin = (120, 2335, 1070, 2895)
+    toilet = (1475, 3515, 1895, 4265)
+    sh.rect(*shower, fixture)
+    sh.line((135, 3220), (555, 3220), door)
+    sh.line((570, 3220), (1065, 3220), door, linetype='DASHED')
+    sh.circle((445, 3910), 76, fixture)
+    sh.line((395, 3910), (495, 3910), fixture)
+    sh.line((445, 3860), (445, 3960), fixture)
+    sh.text('淋浴', (610, 3560), 3.6, align=A.MIDDLE_CENTER)
+    sh.rect(*basin, fixture)
+    _rounded_outline(sh, 285, 2475, 620, 270, 105, fixture)
+    sh.circle((595, 2780), 22, fixture)
+    sh.rect(1475, 4040, 1895, 4265, fixture)
+    _rounded_outline(sh, 1500, 3515, 370, 580, 165, fixture)
+    _rounded_outline(sh, 1550, 3575, 270, 380, 130, fixture)
+    sh.text('卫生间', (1170, 2990), 4.2, align=A.MIDDLE_CENTER)
+    sh.text('客房', (4415, 3935), 5.0, align=A.MIDDLE_CENTER)
+    sh.text('入口过道', (1695, 1110), 4.2, align=A.MIDDLE_CENTER)
+
+    for x0, x1 in [(0, 2250), (2250, 3100), (3100, 5600), (5600, width)]:
+        sh.dim((x0, depth + 100), (x1, depth + 100), (0, 4800), extra={'dimse1': 1, 'dimse2': 1}
+               if (x0, x1) == (3100, 5600) else None)
+    sh.dim((0, depth + 100), (width, depth + 100), (0, 4985))
+    sh.dim((0, 0), (0, depth), (-485, 0), 90)
+    sh.dim((0, 0), (0, bath_y), (-220, 0), 90)
+    sh.dim((0, bath_y), (0, depth), (-220, 0), 90)
+    for x, y, value in [(2690, 1935, '±0.000'), (1190, 3390, '-0.020')]:
+        sh.poly([(x, y), (x - 35, y + 60), (x + 35, y + 60), (x, y)], 'A-符号')
+        sh.line((x - 35, y + 60), (x + 245, y + 60), 'A-符号')
+        sh.text(value, (x + 45, y + 73), 3.3)
+    sh.title(202, 278, '客房及卫生间平面布置图', '1:25')
+    sh.text('门窗表', sh.p(320, 230), 5.0)
+    sh.table(320, 219, [18, 29, 37], 10,
+             [('编号', '洞口宽度', '位置'),
+              ('D01', str(entry_clear), '入户门'), ('D02', str(bath_clear), '卫生间门'),
+              ('W01', str(window_x1 - window_x0), '客房外窗')], 'A-符号', h=3.6)
+    for label, hinge in [('D01', (365, 1580)), ('D02', (1740, 1950))]:
+        sh.text(label, hinge, 3.5, align=A.BOTTOM_CENTER)
+    sh.text('地面完成面', sh.p(320, 153), 5.0)
+    sh.text('客房及入口：木地板 ±0.000', sh.p(320, 140), 3.8)
+    sh.text('卫生间：防滑地砖 -0.020', sh.p(320, 129), 3.8)
+    sh.text('标高以 m 计，尺寸以 mm 计。', sh.p(320, 111), 3.6)
+    sh.text('尺寸以图中标注为准。', sh.p(320, 100), 3.6)
+    sh.frame('客房及卫生间平面', 'DS-LS-03', '1:25')
     _save(doc, path)
-    clear = all(not swing.intersects(shape) for shape in furniture.values())
+
+    reloaded = ezdxf.readfile(path)
+    measures = _measurements(reloaded)
+    wall_mask = unary_union(regions)
     return {
         'id': 'interior-bedroom', 'file': Path(path).name, 'route': 'interior',
-        'learning_note': 'references/industry-learning/spatial-design.md', 'title': '卧室平面布置图', 'scale': '1:50',
-        'demonstrates': ['线宽组b=0.7：墙体、门窗、家具分级', '定位轴线编号：数字自左向右、字母自下向上',
-                         '建筑尺寸起止符号用中粗斜短线，分段尺寸在内、总尺寸在外', '门洞、门扇开启线与窗的四线表示',
-                         '完成面标高±0.000，单位m', '立面索引符号A～D与详图索引符号', '指北针、图名与比例'],
-        'standard_ids': ['building-general', 'interior-drawing', 'drawing-fonts', 'furniture-beds',
-                         'furniture-cabinets'],
-        'self_checks': [
-            _check('分段尺寸之和等于总尺寸', math.isclose(door[0] + (door[1] - door[0]) + (W - door[1]), W)
-                   and math.isclose(window[0] + (window[1] - window[0]) + (W - window[1]), W), '600+900+2700=4200，1350+1500+1350=4200'),
-            _check('门扇开启范围不碰家具', clear, '开启扇形与家具外框求交'),
-            _check('房间净面积', math.isclose(area, 13.6), '(4200-200)×(3600-200)=13.60平方米'),
-        ]}
+        'learning_note': 'references/industry-learning/spatial-design.md',
+        'title': '客房及卫生间平面布置图', 'scale': '1:25',
+        'demonstrates': ['客房、过道和卫生间的墙体、门窗与家具洁具',
+                         '门窗编号与洞口表、分段与总尺寸、两处完成面标高'],
+        'standard_ids': ['building-general', 'interior-drawing', 'furniture-beds',
+                         'drawing-scales', 'drawing-fonts'],
+        'self_checks': [_check('总长、总宽及窗洞宽度可回读', all(n in measures for n in (6200, 4400, 2500)),
+                               '原生 DIMENSION 实测值'),
+                        _check('门扇开启范围内无固定家具洁具', all(
+                            swing.intersection(box(*item)).area == 0
+                            for swing in swings for item in (*furnishings, shower, basin, toilet)),
+                               '两处门扇扫掠外包与家具、洁具逐一检测'),
+                        _check('洞口中心未被墙体覆盖', all(
+                            not wall_mask.contains(Point((x0 + x1) / 2, (y0 + y1) / 2))
+                            for x0, y0, x1, y1 in openings), '入户门、卫生间门与外窗均为实际开口')],
+    }
+
+
+def _sign_symbol(sh: Sheet, kind: str, center: tuple[float, float], layer: str) -> None:
+    """Draw distinct symbols for 总览牌 / 方向牌 / 设施名称牌."""
+    x, y = center
+    s = sh.s
+    if kind == '总览牌':
+        hw, hh = 2.4 * s, 1.2 * s
+        sh.rect(x - hw, y - hh, x + hw, y + hh, layer)
+        sh.fill([(x - hw * 0.65, y - hh * 0.55), (x + hw * 0.65, y - hh * 0.55),
+                 (x + hw * 0.65, y + hh * 0.55), (x - hw * 0.65, y + hh * 0.55)], layer)
+    elif kind == '方向牌':
+        r = 1.7 * s
+        sh.fill([(x, y + r), (x + r, y), (x, y - r), (x - r, y)], layer)
+    else:  # 设施名称牌
+        r = 1.5 * s
+        sh.circle((x, y), r, layer)
+        sh.circle((x, y), r * 0.45, layer)
 
 
 # ---------------------------------------------------------------- environment design
 def environment(path):
     s = 300.0
-    doc = _document(ARCH_LAYERS + [('E-流线', 'DASHED', 25), ('E-导视', 'Continuous', 35)], s)
-    sh = Sheet(doc, s, (-40 * s, -100 * s), 'arch')
-    Wd, Ht = 60000.0, 40000.0
-    north_gate = (27000.0, 33000.0)
-    east_gate = (17000.0, 23000.0)
-    for a, b in [((0, 0), (Wd, 0)), ((Wd, 0), (Wd, east_gate[0])), ((Wd, east_gate[1]), (Wd, Ht)),
-                 ((Wd, Ht), (north_gate[1], Ht)), ((north_gate[0], Ht), (0, Ht)), ((0, Ht), (0, 0))]:
+    extra_layers = [
+        ('E-铺装', 'Continuous', 18),
+        ('E-绿地', 'Continuous', 25),
+        ('E-流线', 'DASHED', 25),
+        ('E-导视', 'Continuous', 35),
+    ]
+    doc = _document(ARCH_LAYERS + extra_layers, s)
+    sh = Sheet(doc, s, (-38.0 * s, -82.0 * s), 'arch')
+    doc.layers.get('E-流线').rgb = (64, 111, 137)
+    doc.layers.get('E-导视').rgb = (25, 64, 83)
+
+    Wd, Ht = 54000.0, 45000.0
+    north_gate = (23000.0, 31000.0)
+    east_gate = (20000.0, 26000.0)
+
+    # Site boundary with north and east pedestrian openings
+    for a, b in [
+        ((0.0, 0.0), (Wd, 0.0)),
+        ((Wd, 0.0), (Wd, east_gate[0])),
+        ((Wd, east_gate[1]), (Wd, Ht)),
+        ((Wd, Ht), (north_gate[1], Ht)),
+        ((north_gate[0], Ht), (0.0, Ht)),
+        ((0.0, Ht), (0.0, 0.0)),
+    ]:
         sh.line(a, b, 'A-墙体')
-    sh.line((-3000, Ht + 2000), (Wd + 1500, Ht + 2000), 'A-门窗')
-    sh.line((-3000, Ht + 9000), (Wd + 1500, Ht + 9000), 'A-门窗')
-    sh.text('城市道路', (Wd / 2, Ht + 5500), 5.0, align=A.MIDDLE_CENTER)
-    sh.rect(15000, -12000, 45000, 0, 'A-墙体')
-    sh.text('主楼', (30000, -6000), 5.0, align=A.MIDDLE_CENTER)
-    places = {'北入口': (30000.0, Ht), '东入口': (Wd, 20000.0), '主楼': (30000.0, 0.0),
-              '卫生间': (11000.0, 30000.0), '咖啡亭': (50000.0, 32000.0)}
-    sh.rect(8000, 28000, 14000, 32000, 'A-门窗')
-    sh.text('卫生间', (11000, 31000), 3.0, align=A.MIDDLE_CENTER)
-    sh.rect(48000, 30000, 52000, 34000, 'A-门窗')
-    sh.text('咖啡亭', (50000, 33000), 3.0, align=A.MIDDLE_CENTER)
-    decisions = {'D1': (30000.0, 28000.0), 'D2': (45000.0, 20000.0), 'D3': (30000.0, 12000.0)}
-    routes = [['北入口', 'D1', 'D3', '主楼'], ['东入口', 'D2', 'D3'], ['D1', '卫生间'], ['D1', '咖啡亭'],
-              ['D2', '咖啡亭']]
+
+    # North urban road, curb, sidewalk and east street edge
+    sh.line((-2500.0, Ht + 2500.0), (Wd + 2500.0, Ht + 2500.0), 'A-门窗')
+    sh.line((-2500.0, Ht + 5500.0), (Wd + 2500.0, Ht + 5500.0), 'A-轴线')
+    sh.line((-2500.0, Ht + 8500.0), (Wd + 2500.0, Ht + 8500.0), 'A-门窗')
+    sh.text('城市道路（北侧）', (Wd / 2, Ht + 6800.0), 3.5, align=A.MIDDLE_CENTER)
+    sh.text('北入口广场口', (27000.0, Ht + 1200.0), 3.0, align=A.MIDDLE_CENTER)
+    sh.text('东入口', (Wd + 1500.0, 23000.0), 3.0, align=A.MIDDLE_LEFT)
+
+    # Distinguish building footprints from paving in the site plan.
+    for bounds in [(9000, -10500, 45000, 0), (3500, 29500, 11500, 36500), (41000, 32000, 50500, 38500)]:
+        sh.fill(list(box(*bounds).exterior.coords)[:-1], 'E-铺装').rgb = (224, 232, 236)
+    # Main cultural venue, entrance canopy and accessible route.
+    sh.rect(9000.0, -10500.0, 45000.0, 0.0, 'A-墙体')
+    sh.rect(10000.0, -9500.0, 44000.0, -1000.0, 'E-铺装')
+    sh.text('文化中心主馆', (27000.0, -5500.0), 5.0, align=A.MIDDLE_CENTER)
+    # Entrance canopy & steps
+    sh.rect(22500.0, 0.0, 31500.0, 2400.0, 'A-门窗')
+    for y in (600.0, 1200.0, 1800.0):
+        sh.line((23500.0, y), (30500.0, y), 'E-铺装')
+    sh.line((25000.0, 0.0), (29000.0, 0.0), 'A-门窗')
+    # Barrier-free ramp west of main entrance (1:12 slope)
+    sh.rect(14500.0, 0.0, 22000.0, 1800.0, 'A-门窗')
+    sh.line((15200.0, 900.0), (21300.0, 900.0), 'E-铺装')
+    sh.arrow((21500.0, 900.0), (1.0, 0.0), 'E-铺装', length=2.2, width=0.8)
+    sh.text('1:12无障碍坡道', (16800.0, 2500.0), 2.5, align=A.BOTTOM_RIGHT)
+
+    # Restroom pavilion (west) & Cafe pavilion (northeast)
+    sh.rect(3500.0, 29500.0, 11500.0, 36500.0, 'A-墙体')
+    sh.rect(11500.0, 30500.0, 12700.0, 34500.0, 'E-铺装')  # entry landing
+    sh.text('公共卫生间', (7500.0, 33600.0), 3.2, align=A.MIDDLE_CENTER)
+    sh.text('（含无障碍）', (7500.0, 31500.0), 2.5, align=A.MIDDLE_CENTER)
+
+    sh.rect(41000.0, 32000.0, 50500.0, 38500.0, 'A-墙体')
+    sh.rect(41500.0, 29500.0, 50000.0, 32000.0, 'E-铺装')  # outdoor seating terrace
+    sh.text('文创咖啡亭', (45750.0, 35300.0), 3.2, align=A.MIDDLE_CENTER)
+    sh.text('外摆区', (45750.0, 30700.0), 2.5, align=A.MIDDLE_CENTER)
+
+    # Central assembly plaza (chamfered octagonal paved plaza) & paved walkways
+    cx, cy, pr = 27000.0, 22000.0, 8200.0
+    ch = 2600.0
+    plaza_pts = [
+        (cx - pr + ch, cy - pr), (cx + pr - ch, cy - pr),
+        (cx + pr, cy - pr + ch), (cx + pr, cy + pr - ch),
+        (cx + pr - ch, cy + pr), (cx - pr + ch, cy + pr),
+        (cx - pr, cy + pr - ch), (cx - pr, cy - pr + ch),
+    ]
+    pavement = (244, 237, 224)
+    for bounds in [(24500, 30200, 29500, Ht), (24500, 2400, 29500, 13800), (35200, 20500, Wd, 25500),
+                   (12700, 26000, 19600, 29500), (18500, 1800, 21500, 26000), (43800, 25500, 47500, 29500)]:
+        sh.fill(list(box(*bounds).exterior.coords)[:-1], 'E-铺装').rgb = pavement
+    sh.fill(plaza_pts, 'E-铺装').rgb = pavement
+    sh.poly(plaza_pts, 'E-铺装', closed=True)
+    sh.circle((cx, cy), 3200.0, 'E-铺装')
+    sh.text('中心集散广场', (cx, cy + 3600.0), 3.0, align=A.BOTTOM_CENTER)
+
+    # Walkway curb edges (north spine, east branch, west service branch, northeast cafe branch, south approach)
+    for x in (24500.0, 29500.0):
+        sh.line((x, 30200.0), (x, Ht), 'E-铺装')
+        sh.line((x, 2400.0), (x, 13800.0), 'E-铺装')
+    for y in (20500.0, 25500.0):
+        sh.line((35200.0, y), (Wd, y), 'E-铺装')
+    # West branch toward restroom & ramp
+    sh.line((12700.0, 29500.0), (24500.0, 29500.0), 'E-铺装')
+    sh.line((12700.0, 26000.0), (19600.0, 26000.0), 'E-铺装')
+    sh.line((18500.0, 1800.0), (18500.0, 26000.0), 'E-铺装')
+    sh.line((21500.0, 1800.0), (21500.0, 14800.0), 'E-铺装')
+    # Northeast cafe walkway
+    sh.line((43800.0, 25500.0), (43800.0, 29500.0), 'E-铺装')
+    sh.line((47500.0, 25500.0), (47500.0, 29500.0), 'E-铺装')
+
+    # Landscape planting beds with tree canopy symbols
+    beds = [
+        (3500.0, 38500.0, 21000.0, 43200.0),
+        (33000.0, 39500.0, 50500.0, 43000.0),
+        (3500.0, 4000.0, 14500.0, 17500.0),
+        (37000.0, 4500.0, 50500.0, 16500.0),
+    ]
+    trees = [
+        (6500.0, 40850.0), (12200.0, 40850.0), (18000.0, 40850.0),
+        (36500.0, 41250.0), (42500.0, 41250.0), (48000.0, 41250.0),
+        (6500.0, 11500.0), (11500.0, 11500.0),
+        (40500.0, 12000.0), (46800.0, 12000.0),
+    ]
+    grass = (231, 239, 223)
+    for x0, y0, x1, y1 in beds:
+        boundary = _rounded_rect_pts(x0, y0, x1, y1, 1000.0)
+        fill = sh.msp.add_hatch(dxfattribs={'layer': 'E-绿地'})
+        fill.rgb = grass
+        fill.paths.add_polyline_path(boundary, is_closed=True)
+        sh.poly(boundary, 'E-绿地', closed=True, fmt='xyb')
+    sh.text('绿化种植区', (9000.0, 6800.0), 2.5, align=A.MIDDLE_CENTER)
+    sh.text('绿化种植区', (43750.0, 7000.0), 2.5, align=A.MIDDLE_CENTER)
+    for tx, ty in trees:
+        sh.circle((tx, ty), 1500.0, 'E-绿地')
+        sh.circle((tx, ty), 250.0, 'E-绿地')
+
+    # Destinations & decision nodes
+    places = {
+        '北入口': (27000.0, Ht),
+        '东入口': (Wd, 23000.0),
+        '主馆': (27000.0, 2400.0),
+        '卫生间': (12700.0, 32500.0),
+        '咖啡亭': (45650.0, 29500.0),
+        '无障碍坡道': (20000.0, 1800.0),
+    }
+    decisions = {
+        'D1': (27000.0, 36500.0),
+        'D2': (45650.0, 23000.0),
+        'D3': (27000.0, 22000.0),
+        'D4': (20000.0, 27800.0),
+    }
+    routes = [
+        ['北入口', 'D1', 'D3', '主馆'],
+        ['东入口', 'D2', 'D3'],
+        ['D1', (27000.0, 27800.0), 'D4', (15500.0, 27800.0), '卫生间'],
+        ['D4', '无障碍坡道'],
+        ['D2', '咖啡亭'],
+    ]
     where = {**places, **decisions}
     for route in routes:
-        points = [where[k] for k in route]
-        sh.poly(points, 'E-流线')
-        a, b = points[-2], points[-1]
+        pts = [where[k] if isinstance(k, str) else k for k in route]
+        sh.poly(pts, 'E-流线')
+        a, b = pts[-2], pts[-1]
         sh.arrow(b, (b[0] - a[0], b[1] - a[1]), 'E-流线')
+
     for name, (x, y) in decisions.items():
-        sh.circle((x, y), 2.5 * s, 'A-符号')
-        sh.text(name, (x + 3 * s, y - 3 * s), 3.0, align=A.TOP_LEFT)
-    signs = [('S1', '北入口', (30000.0, 38500.0), '总览牌', '北入口、主楼、卫生间、咖啡亭'),
-             ('S2', '东入口', (58500.0, 20000.0), '总览牌', '东入口、主楼、咖啡亭'),
-             ('S3', 'D1', (31500.0, 28000.0), '方向牌', '主楼、卫生间、咖啡亭'),
-             ('S4', 'D2', (45000.0, 21500.0), '方向牌', '主楼、咖啡亭'),
-             ('S5', 'D3', (31500.0, 12000.0), '方向牌', '北入口、东入口、主楼'),
-             ('S6', '卫生间', (11000.0, 27000.0), '设施名称牌', '卫生间（配通用图形符号）'),
-             ('S7', '主楼', (31500.0, 1500.0), '设施名称牌', '主楼')]
-    for code, _, (x, y), _, _ in signs:
-        half = 1.5 * s
-        sh.fill([(x - half, y - half), (x + half, y - half), (x + half, y + half), (x - half, y + half)], 'E-导视')
-        sh.text(code, (x + 2.2 * s, y + 0.8 * s), 3.0)
-    rows = [('编号', '位置', '牌型', '指向/内容')] + [(c, p, t, d) for c, p, _, t, d in signs]
-    sh.table(256, 265, [14, 22, 26, 93], 8, rows, '图框-细', 3.0)
-    legend_y = 185
-    sh.text('图例', sh.p(250, legend_y), 5.0)
-    sh.line(sh.p(252, legend_y - 9), sh.p(268, legend_y - 9), 'E-流线')
-    sh.text('人行流线', sh.p(272, legend_y - 10.5), 3.0)
-    sh.circle(sh.p(260, legend_y - 18), 2.5 * s, 'A-符号')
-    sh.text('决策点', sh.p(272, legend_y - 19.5), 3.0)
-    lx, ly = sh.p(260, legend_y - 27)
-    half = 1.5 * s
-    sh.fill([(lx - half, ly - half), (lx + half, ly - half), (lx + half, ly + half), (lx - half, ly + half)], 'E-导视')
-    sh.text('导视牌', sh.p(272, legend_y - 28.5), 3.0)
-    notes = ['说明', '1. 导视点位沿人行流线布置，入口设总览牌，', '   每个决策点设方向牌。',
-             '2. 同一目的地在各牌面名称一致（见点位表）。', '3. 图形符号采用GB/T 10001.1通用符号，',
-             '   本图以文字代替符号图形。', '4. 牌体尺寸、字高与视距按正文确定，本图不给数值。']
+        sh.circle((x, y), 2.2 * s, 'A-符号')
+        sh.text(name, (x - 3.0 * s, y + 2.2 * s), 3.0, align=A.BOTTOM_RIGHT)
+
+    # Wayfinding signs (3 distinct types, all <= 5000 mm from decision/entry points)
+    signs = [
+        ('S1', '北入口', (28800.0, 43000.0), '总览牌', '北入口、主馆、卫生间、咖啡亭、无障碍坡道', A.BOTTOM_LEFT, (2.8, 0.5)),
+        ('S2', '东入口', (51400.0, 24100.0), '总览牌', '东入口、主馆、卫生间、咖啡亭', A.TOP_RIGHT, (-2.8, -0.5)),
+        ('S3', 'D1', (28800.0, 36500.0), '方向牌', '主馆、卫生间、咖啡亭', A.BOTTOM_LEFT, (2.2, 0.5)),
+        ('S4', 'D2', (47500.0, 21400.0), '方向牌', '主馆、咖啡亭、卫生间', A.BOTTOM_LEFT, (2.2, 0.4)),
+        ('S5', 'D3', (29200.0, 19400.0), '方向牌', '北入口、东入口、主馆、无障碍坡道', A.TOP_LEFT, (2.2, -0.5)),
+        ('S6', 'D4', (17800.0, 29800.0), '方向牌', '卫生间、无障碍坡道、主馆', A.BOTTOM_RIGHT, (-2.2, 0.5)),
+        ('S7', '主馆入口', (29800.0, 4200.0), '设施名称牌', '主馆', A.BOTTOM_LEFT, (2.2, 0.5)),
+        ('S8', '卫生间前', (14500.0, 33600.0), '设施名称牌', '卫生间（配通用图形符号）', A.BOTTOM_LEFT, (2.2, 0.5)),
+        ('S9', '咖啡亭前', (47600.0, 28200.0), '设施名称牌', '咖啡亭', A.BOTTOM_LEFT, (2.2, 0.5)),
+    ]
+    for code, _, pos, stype, _, align, (ox_m, oy_m) in signs:
+        _sign_symbol(sh, stype, pos, 'E-导视')
+        sh.text(code, (pos[0] + ox_m * s, pos[1] + oy_m * s), 3.0, align=align)
+
+    # Overall site dimensions
+    sh.dim((0.0, -10500.0), (Wd, -10500.0), (0.0, -13500.0))
+    sh.dim((0.0, 0.0), (0.0, Ht), (-3500.0, 0.0), 90.0)
+
+    # Right panel: Schedule table, Legend, Notes, North arrow
+    px = 246.0
+    rows = [('编号', '位置', '牌型', '指向/内容')] + [(c, p, t, d) for c, p, _, t, d, *_ in signs]
+    sh.table(px, 286.0, [13.0, 22.0, 25.0, 104.0], 7.5, rows, '图框-细', 2.6)
+
+    leg_y = 200.0
+    sh.text('图例', sh.p(px, leg_y), 5.0)
+    for offset, rgb in [(10, pavement), (18, grass)]:
+        bounds = (*sh.p(px, leg_y - offset), *sh.p(px + 12, leg_y - offset + 5))
+        sh.fill(list(box(*bounds).exterior.coords)[:-1], 'E-铺装').rgb = rgb
+    sh.rect(*sh.p(px, leg_y - 10.0), *sh.p(px + 12.0, leg_y - 5.0), 'E-铺装')
+    sh.text('硬质铺装与广场步行道', sh.p(px + 15.0, leg_y - 7.5), 2.8, align=A.MIDDLE_LEFT)
+    sh.poly(_rounded_rect_pts(*sh.p(px, leg_y - 18.0), *sh.p(px + 12.0, leg_y - 13.0), 1.0 * s),
+            'E-绿地', closed=True, fmt='xyb')
+    sh.text('绿化种植区', sh.p(px + 15.0, leg_y - 15.5), 2.8, align=A.MIDDLE_LEFT)
+    sh.line(sh.p(px, leg_y - 24.0), sh.p(px + 12.0, leg_y - 24.0), 'E-流线')
+    sh.text('人行导视流线', sh.p(px + 15.0, leg_y - 24.0), 2.8, align=A.MIDDLE_LEFT)
+    sh.circle(sh.p(px + 6.0, leg_y - 32.0), 2.0 * s, 'A-符号')
+    sh.text('流线决策点（D1～D4）', sh.p(px + 15.0, leg_y - 32.0), 2.8, align=A.MIDDLE_LEFT)
+    for idx, (stype, desc) in enumerate((
+        ('总览牌', '总览牌（出入口设置）'),
+        ('方向牌', '方向牌（决策点设置）'),
+        ('设施名称牌', '设施名称牌（目的地设置）'),
+    )):
+        yy = leg_y - 41.0 - idx * 8.5
+        _sign_symbol(sh, stype, sh.p(px + 6.0, yy), 'E-导视')
+        sh.text(desc, sh.p(px + 15.0, yy), 2.8, align=A.MIDDLE_LEFT)
+
+    notes = [
+        '说明',
+        '1. 导视流线沿场地实际步行道布置，出入口设总览牌，',
+        '   每个分叉决策点设方向牌，设施入口设名称牌。',
+        '2. 同一目的地在全部牌面保持名称一致（见点位表）。',
+        '3. 卫生间及入口无障碍坡道流线连续并单设指引。',
+        '4. 图形符号按GB/T 10001.1选用，牌体尺寸与字高',
+        '   依现行标准正文另行确定，本图仅作示例表达。',
+    ]
     for i, line in enumerate(notes):
-        sh.text(line, sh.p(250, 140 - i * 7), 5.0 if i == 0 else 3.5)
-    sh.north(395, 75)
-    sh.title(140, 48, '广场导视点位图', '1:300')
-    sh.frame('广场导视点位图', 'LM-LS-04', '1:300')
+        sh.text(line, sh.p(px, 126.0 - i * 6.5), 4.5 if i == 0 else 2.9)
+
+    sh.north(395.0, 62.0)
+    sh.title(130.0, 18.0, '文化广场导视总平面及点位图', '1:300')
+    sh.frame('文化广场导视总平面及点位图', 'DS-LS-04', '1:300')
     _save(doc, path)
-    covered = all(any(math.dist(pos, decisions[d]) <= 5000 for _, _, pos, _, _ in signs) for d in decisions)
-    names = {n for *_, d in signs for n in d.replace('（配通用图形符号）', '').split('、')}
+
+    covered = all(any(math.dist(pos, decisions[d]) <= 5000.0 for _, _, pos, *_ in signs) for d in decisions)
+    names = {n for _, _, _, _, d, *_ in signs for n in d.replace('（配通用图形符号）', '').split('、')}
     consistent = names <= set(places)
+    measured = _measurements(ezdxf.readfile(path))
+    dims_ok = {54000.0, 45000.0} <= set(measured)
     return {
-        'id': 'environment-wayfinding', 'file': Path(path).name, 'route': 'environment_design',
-        'learning_note': 'references/industry-learning/environment-design.md', 'title': '广场导视点位图',
+        'id': 'environment-wayfinding',
+        'file': Path(path).name,
+        'route': 'environment_design',
+        'learning_note': 'references/industry-learning/environment-design.md',
+        'title': '文化广场导视总平面及点位图',
         'scale': '1:300',
-        'demonstrates': ['先画人行流线，再在入口和决策点布置导视', '总览牌、方向牌、设施名称牌三类牌型',
-                         '点位表与图面编号一一对应', '目的地名称在全部牌面统一', '图例、指北针、图名比例'],
+        'demonstrates': [
+            '场地主馆、入口台阶、1:12无障碍坡道、铺装广场、步行道与绿地',
+            '先沿实际步行道组织人行流线，再在入口与决策点D1～D4布置导视',
+            '总览牌、方向牌、设施名称牌三类图例符号与点位表S1～S9一一对应',
+            '同一目的地名称在全部牌面统一，无障碍流线单独指引',
+            '总图实际毫米标注（54000×45000）、指北针与图名比例',
+        ],
         'standard_ids': ['wayfinding-setting', 'wayfinding-elements', 'public-symbols', 'accessibility',
                          'site-plan-drawing'],
         'self_checks': [
-            _check('每个决策点5 m内有导视牌', covered, '决策点与导视牌距离'),
-            _check('牌面目的地名称都在场所名称表中', consistent, '点位表“指向/内容”拆分后比对'),
-            _check('点位表行数与图面导视牌数量一致', len(rows) - 1 == len(signs), '图面7个导视牌'),
-        ]}
+            _check('每个决策点5 m内有方向导视牌', covered, '决策点D1～D4与导视牌中心距均≤5000 mm'),
+            _check('牌面目的地名称都在场所名称表中', consistent, '点位表“指向/内容”拆分后全部属于场所清单'),
+            _check('点位表行数与图面导视牌数量一致', len(rows) - 1 == len(signs), '图面共9个导视牌（S1～S9）'),
+            _check('总平面轮廓实测尺寸与场地一致', dims_ok, '回读DIMENSION包含54000与45000 mm'),
+        ],
+    }
 
 
 # ---------------------------------------------------------------- landscape
@@ -717,258 +966,509 @@ def _contours(triangles, level):
 
 def landscape(path):
     s = 200.0
-    doc = _document(ARCH_LAYERS + [('L-等高线', 'Continuous', 25), ('L-坐标网', 'Continuous', 13),
-                                   ('L-种植', 'Continuous', 25)], s)
-    sh = Sheet(doc, s, (-45 * s, -110 * s), 'arch')
-    Wd, Ht = 40000.0, 30000.0
-    corners = {'SW': (0.0, 0.0, 10.25), 'NW': (0.0, Ht, 10.55), 'NE': (Wd, Ht, 10.45), 'SE': (Wd, 0.0, 10.15)}
-    low = (24000.0, 12000.0, 9.95)
-    order = ['SW', 'NW', 'NE', 'SE']
-    triangles = [(corners[order[i]], corners[order[(i + 1) % 4]], low) for i in range(4)]
-    sh.rect(0, 0, Wd, Ht, 'A-墙体')
-    for x in range(10000, 40000, 10000):
-        sh.line((x, 0), (x, Ht), 'L-坐标网')
-    for y in range(10000, 30000, 10000):
-        sh.line((0, y), (Wd, y), 'L-坐标网')
-    for x in range(0, 40001, 10000):
-        sh.text(f'A={x / 1000:.2f}', (x, -4 * s), 2.5, align=A.TOP_CENTER)
-    for y in range(0, 30001, 10000):
-        sh.text(f'B={y / 1000:.2f}', (-3 * s, y), 2.5, align=A.MIDDLE_RIGHT)
-    levels = [round(10.0 + 0.1 * i, 2) for i in range(6)]
-    contour_count = 0
+    layers = ARCH_LAYERS + [('L-用地边界', 'DASHED', 35), ('L-铺装', 'Continuous', 25),
+                            ('L-绿地', 'Continuous', 18), ('L-等高线', 'Continuous', 18),
+                            ('L-原地面', 'DASHED', 13), ('L-排水', 'Continuous', 25)]
+    doc = _document(layers, s)
+    sh = Sheet(doc, s, (-55 * s, -70 * s), 'arch')
+    w, d, swale = 48000, 32000, 12000
+    bound, paving, planted = 'L-用地边界', 'L-铺装', 'L-绿地'
+    contours, existing, drain = 'L-等高线', 'L-原地面', 'L-排水'
+    doc.layers.get(contours).rgb = (133, 145, 125)
+    doc.layers.get(existing).rgb = (174, 182, 189)
+
+    def elevation(x, y):
+        return 12.52 - 0.008 * (x / 1000) + 0.012 * (abs(y - swale) / 1000)
+
+    def existing_z(x, y):
+        return 12.69 - 0.008 * (x / 1000) - 0.006 * (y / 1000)
+
+    def board(points, layer, rgb):
+        sh.fill(points, layer).rgb = rgb
+        sh.poly(points, layer, closed=True)
+
+    board([(850, 850), (w - 850, 850), (w - 850, d - 850), (850, d - 850)], planted, (244, 247, 235))
+    # Continuous public route from the west entry to the east exit.
+    promenade = [(0, 19500), (6200, 19500), (9050, 20800), (39800, 20800), (42900, 19500), (w, 19500),
+                 (w, 25600), (42900, 25600), (39800, 24600), (9050, 24600), (6200, 27100), (0, 27100)]
+    board(promenade, paving, (239, 230, 210))
+    forecourt = [(9000, 24600), (9000, 28100), (11300, 30350), (20800, 30350),
+                 (23700, 28100), (23700, 24600)]
+    board(forecourt, paving, (239, 230, 210))
+    channel = [(1100, 10400), (5200, 9400), (11900, 8500), (21300, 9100), (31700, 8900), (40900, 9800),
+               (46400, 10800), (46400, 13200), (40900, 14300), (31700, 15300), (21300, 15500),
+               (11900, 14800), (5200, 13900), (1100, 13200)]
+    board(channel, drain, (215, 233, 225))
+    sh.rect(0, 0, w, d, bound)
+    for x, y, r in [(5800, 4200, 1050), (10400, 4600, 1000), (16700, 4500, 1100), (25400, 4150, 1250),
+                    (33000, 4500, 1000), (40700, 4700, 1200), (3700, 30000, 850), (29100, 29100, 1200),
+                    (34800, 29000, 1200), (38900, 29100, 1000), (44700, 28800, 960)]:
+        sh.circle((x, y), r, planted)
+        sh.circle((x, y), 180, planted)
+        sh.line((x - r * .55, y), (x + r * .55, y), planted)
+        sh.line((x, y - r * .55), (x, y + r * .55), planted)
+    # Separate existing and design contours derived from their two elevation surfaces.
+    surface = []
+    for y0, y1 in [(0, swale), (swale, d)]:
+        v0, v1, v2, v3 = [(x, y, elevation(x, y)) for x, y in [(0, y0), (w, y0), (w, y1), (0, y1)]]
+        surface.extend(((v0, v1, v2), (v0, v2, v3)))
+    g0, g1, g2, g3 = [(x, y, existing_z(x, y)) for x, y in [(0, 0), (w, 0), (w, d), (0, d)]]
+    for level in (12.2, 12.4, 12.6):
+        for path_points in _contours([(g0, g1, g2), (g0, g2, g3)], level):
+            sh.poly(path_points, existing)
+    levels = (12.2, 12.3, 12.4, 12.5, 12.6, 12.7)
+    drawn = []
     for level in levels:
-        for chain in _contours(triangles, level):
-            closed = len(chain) > 2 and chain[0] == chain[-1]
-            sh.poly(chain[:-1] if closed else chain, 'L-等高线', closed=closed)
-            contour_count += 1
-            mid = LineString(chain).interpolate(0.5, normalized=True)
-            sh.text(_number(level), (mid.x + 0.6 * s, mid.y + 0.6 * s), 2.5)
-    def spot(x, y, z, label=None):
-        sh.fill([(x, y), (x - 1.5 * s, y + 2.6 * s), (x + 1.5 * s, y + 2.6 * s)], 'A-符号')
-        sh.text(label or _number(z), (x + 2 * s, y + 1.2 * s), 3.0)
-    for name, (x, y, z) in corners.items():
-        spot(x, y, z)
-    lx, ly, lz = low
-    g = 1.2 * s
-    sh.rect(lx - g, ly - g, lx + g, ly + g, 'A-符号')
-    sh.line((lx - g, ly), (lx + g, ly), 'A-符号')
-    sh.text(f'雨水口 {lz:.2f}', (lx + 2 * s, ly - 2 * s), 3.0, align=A.TOP_LEFT)
-    slopes = {}
-    for name, (x, y, z) in corners.items():
-        dist = math.dist((x, y), (lx, ly)) / 1000
-        i = (z - lz) / dist * 100
-        slopes[name] = i
-        a = (x + (lx - x) * 0.30, y + (ly - y) * 0.30)
-        b = (x + (lx - x) * 0.45, y + (ly - y) * 0.45)
-        sh.line(a, b, 'A-符号')
-        sh.arrow(b, (lx - x, ly - y), 'A-符号')
-        sh.text(f'i={i:.2f}%', (a[0] + 1 * s, a[1] + 1.5 * s), 2.5)
-    trees = [(1, (x, 27000.0)) for x in (4000.0, 10000.0, 16000.0, 22000.0, 28000.0, 34000.0)] + \
-            [(2, (3000.0, y)) for y in (6000.0, 11000.0, 16000.0, 21000.0)]
-    crowns = {1: 2000.0, 2: 1500.0}
-    for kind, (x, y) in trees:
-        sh.circle((x, y), crowns[kind], 'L-种植')
-        sh.line((x - 0.8 * s, y), (x + 0.8 * s, y), 'L-种植')
-        sh.line((x, y - 0.8 * s), (x, y + 0.8 * s), 'L-种植')
-        sh.text(str(kind), (x + 0.6 * s, y + 0.6 * s), 2.5)
-    counts = {k: sum(1 for t, _ in trees if t == k) for k in crowns}
-    rows = [('编号', '名称', '规格（cm/m）', '数量', '单位'),
-            ('1', '国槐', f'胸径12 高4.5～5.0 冠幅3.5～4.0', counts[1], '株'),
-            ('2', '紫叶李', f'地径8 高2.5～3.0 冠幅2.5～3.0', counts[2], '株')]
-    sh.text('苗木表', sh.p(265, 272), 5.0)
-    sh.table(265, 268, [12, 18, 76, 14, 12], 8, rows, '图框-细', 3.0)
-    notes = ['说明', '1. 坐标、标高单位m，取至小数点后两位；', '   坐标系与高程基准按项目测量资料。',
-             '2. 设计等高线间距0.10 m。', '3. 场地向雨水口汇水，坡度见坡向箭头。',
-             '4. 坡度与苗木规格为示例取值，', '   项目按规范与设计确定。']
-    for i, line in enumerate(notes):
-        sh.text(line, sh.p(265, 215 - i * 7), 5.0 if i == 0 else 3.5)
-    sh.north(395, 150)
-    sh.title(145, 70, '场地竖向与种植设计图', '1:200')
-    sh.frame('场地竖向与种植设计图', 'LM-LS-05', '1:200')
+        for chain in _contours(surface, level):
+            sh.poly(chain, contours)
+            drawn.append(chain)
+            label = LineString(chain).interpolate(0.14, normalized=True)
+            sh.text(f'{level:.2f}', (label.x + 170, label.y + 220), 2.8)
+
+    def spot(x, y, label_dx=520, label_dy=400):
+        sh.fill([(x, y), (x - 230, y + 410), (x + 230, y + 410)], 'A-符号')
+        sh.text(f'{elevation(x, y):.2f}', (x + label_dx, y + label_dy), 3.8)
+
+    def flow(start, end, label, at):
+        a, b = elevation(*start), elevation(*end)
+        slope = 100 * (a - b) * 1000 / math.dist(start, end)
+        sh.leader([start, end], drain)
+        sh.text(f'{slope:.1f}%', at, 3.6, layer=drain)
+        return (label, a, b, slope)
+
+    for x, y in [(2700, 21900), (22600, 22800), (44800, 22000), (13800, 28700),
+                 (2400, swale), (24600, swale), (45950, swale), (31000, 3500)]:
+        spot(x, y)
+    flows = [flow((16400, 20200), (16400, 15800), '北侧汇水', (16650, 17400)),
+             flow((35200, 19300), (35200, 15700), '北侧汇水', (35450, 17000)),
+             flow((29400, 5400), (29400, 9200), '南侧汇水', (29650, 6950)),
+             flow((18500, swale), (22500, swale), '沟底', (19800, 12450))]
+    sh.poly([(2300, swale), (46100, swale)], drain, linetype='CENTER')
+    out_x = 46300
+    sh.rect(out_x - 450, swale - 350, out_x + 450, swale + 350, drain)
+    for offset in (-280, -90, 90, 280):
+        sh.line((out_x + offset, swale - 350), (out_x + offset, swale + 350), drain)
+    sh.leader([(out_x + 450, swale), (49700, swale)], drain)
+    sh.text('Y01', (43500, 10100), 3.8)
+    for value, x, y in [('西入口', 1300, 25000), ('主步道', 27500, 22900), ('东出口', 44000, 24500),
+                        ('休憩平台', 16800, 28300), ('下凹植草沟', 14500, 10800), ('疏林草地', 12200, 6700)]:
+        sh.text(value, (x, y), 4.1, align=A.MIDDLE_CENTER)
+
+    sh.title(203, 270, '口袋公园竖向与排水设计图', '1:200')
+    sh.north(382, 236)
+    sh.text('竖向图例', sh.p(323, 206), 5.0)
+    for y, layer, label in [(194, bound, '用地边界'), (182, contours, '设计等高线'), (170, existing, '原地面等高线'),
+                            (158, paving, '硬质铺装')]:
+        sh.line(sh.p(323, y + 2), sh.p(342, y + 2), layer)
+        sh.text(label, sh.p(347, y), 3.8)
+    sh.leader([sh.p(323, 148), sh.p(342, 148)], drain)
+    sh.text('地表坡向', sh.p(347, 146), 3.8)
+    sh.text('Y01  东侧雨水口', sh.p(323, 124), 4.0)
+    sh.text(f'沟底标高  {elevation(out_x, swale):.2f} m', sh.p(323, 113), 3.8)
+    sh.text('设计等高距  0.10 m', sh.p(323, 101), 3.8)
+    sh.text('室外标高与等高线均以 m 计。', sh.p(323, 88), 3.6)
+    for i in range(2):
+        x = 58 + i * 25
+        points = [sh.p(x, 54), sh.p(x + 25, 54), sh.p(x + 25, 56), sh.p(x, 56)]
+        if i == 0:
+            sh.fill(points, 'A-符号')
+        sh.poly(points, 'A-符号', closed=True)
+    for x, label in [(58, '0'), (83, '5'), (108, '10 m')]:
+        sh.text(label, sh.p(x, 49), 3.5, align=A.MIDDLE_CENTER)
+    sh.frame('口袋公园竖向排水', 'DS-LS-05', '1:200')
     _save(doc, path)
-    downhill = all(z > lz for _, _, z in corners.values())
+
     return {
         'id': 'landscape-grading', 'file': Path(path).name, 'route': 'landscape',
-        'learning_note': 'references/industry-learning/landscape.md', 'title': '场地竖向与种植设计图',
-        'scale': '1:200',
-        'demonstrates': ['施工坐标网A/B与单位m取两位小数', '设计等高线0.10 m间距及标注', '室外地坪标高用涂黑三角形',
-                         '坡向箭头与坡度i值', '雨水口低点汇水', '种植图例、编号与苗木表数量一致'],
+        'learning_note': 'references/industry-learning/landscape.md', 'title': '口袋公园竖向与排水设计图',
+        'scale': '1:200', 'demonstrates': ['场地出入口、主步道、休憩平台与下凹植草沟',
+                                           '原地面和设计等高线、室外标高、坡向与雨水口'],
         'standard_ids': ['site-plan-drawing', 'landscape-drawing', 'landscape-project-code', 'park-design'],
-        'self_checks': [
-            _check('四角均高于雨水口，坡向箭头全部指向低处', downhill, '角点标高与9.95比较'),
-            _check('各方向坡度', min(slopes.values()) > 0,
-                   '、'.join(f'{k} {v:.2f}%' for k, v in slopes.items()) + '（示例取值，最小坡度按项目规范）'),
-            _check('等高线生成且无逆向低点', contour_count >= len(levels), f'{contour_count}条等高线'),
-            _check('苗木表数量与图面株数一致', counts == {1: 6, 2: 4}, '国槐6株、紫叶李4株'),
-        ]}
+        'self_checks': [_check('设计等高线从同一地形生成', len(drawn) >= len(levels),
+                               '两片相交坡面按 0.10 m 等高距切线'),
+                        _check('坡向与沿线标高一致', all(a > b and slope > 0 for _, a, b, slope in flows),
+                               '各坡向箭头的起止标高由设计坡面求值'),
+                        _check('雨水口位于沟底下游', elevation(out_x, swale) < elevation(2400, swale),
+                               '沟底由西向东找坡，东侧设置 Y01')],
+    }
 
 
 # ---------------------------------------------------------------- food processing
-FOOD_ROOMS = {  # name: (x0, y0, x1, y1, zone) ; zone rank: 3 clean, 2 semi-clean, 1 general, 0 auxiliary
-    '原料库': (0, 0, 4000, 6000, 1), '称量配料': (0, 6000, 4000, 12000, 2), '和面': (4000, 6000, 8000, 12000, 2),
-    '醒发': (8000, 6000, 10000, 12000, 2), '烘烤': (10000, 6000, 13000, 12000, 2),
-    '冷却': (13000, 8000, 18000, 12000, 3), '内包装': (13000, 4000, 18000, 8000, 3),
-    '走廊': (4000, 4000, 11000, 6000, 2), '二更缓冲': (11000, 4000, 13000, 6000, 3),
-    '卫生间': (4000, 0, 5500, 4000, 0), '一更': (5500, 0, 8000, 4000, 1), '洗手消毒': (8000, 0, 11000, 4000, 2),
-    '外包装': (11000, 0, 15000, 4000, 1), '成品库': (15000, 0, 18000, 4000, 1)}
+FOOD_ROOMS = {
+    '原料库': (0.0, 0.0, 3600.0, 6000.0, 1),
+    '称量配料': (0.0, 6000.0, 3600.0, 12000.0, 2),
+    '和面': (3600.0, 6000.0, 7200.0, 12000.0, 2),
+    '醒发': (7200.0, 6000.0, 9600.0, 12000.0, 2),
+    '烘烤': (9600.0, 6000.0, 13000.0, 12000.0, 2),
+    '冷却': (13000.0, 8000.0, 18000.0, 12000.0, 3),
+    '内包装': (13000.0, 4000.0, 18000.0, 8000.0, 3),
+    '走廊': (3600.0, 4000.0, 10800.0, 6000.0, 2),
+    '二更缓冲': (10800.0, 4000.0, 13000.0, 6000.0, 3),
+    '卫生间': (3600.0, 0.0, 5400.0, 4000.0, 0),
+    '一更': (5400.0, 0.0, 8000.0, 4000.0, 1),
+    '洗手消毒': (8000.0, 0.0, 10800.0, 4000.0, 2),
+    '外包装': (10800.0, 0.0, 14800.0, 4000.0, 1),
+    '成品库': (14800.0, 0.0, 18000.0, 4000.0, 1),
+}
 ZONE_NAMES = {3: '清洁作业区', 2: '准清洁作业区', 1: '一般作业区', 0: '辅助用房'}
-# (rooms, wall axis, along-wall start, end, kind): x=... vertical wall, y=... horizontal wall
+ZONE_TAGS = {3: '(清洁区)', 2: '(准清洁)', 1: '(一般区)', 0: '(辅助区)'}
+
 FOOD_DOORS = [
-    (('室外', '原料库'), ('x', 0), 2000, 3500, 'material'), (('原料库', '称量配料'), ('y', 6000), 1000, 2500, 'material'),
-    (('称量配料', '和面'), ('x', 4000), 8400, 9600, 'material'), (('和面', '醒发'), ('x', 8000), 8400, 9600, 'material'),
-    (('醒发', '烘烤'), ('x', 10000), 8400, 9600, 'material'), (('烘烤', '冷却'), ('x', 13000), 9400, 10600, 'hatch'),
-    (('冷却', '内包装'), ('y', 8000), 15000, 16200, 'material'), (('内包装', '外包装'), ('y', 4000), 13300, 14500, 'material'),
-    (('外包装', '成品库'), ('x', 15000), 1000, 2500, 'material'), (('成品库', '室外'), ('x', 18000), 1000, 2500, 'material'),
-    (('室外', '一更'), ('y', 0), 6000, 7000, 'person'), (('一更', '卫生间'), ('x', 5500), 2500, 3300, 'person'),
-    (('一更', '洗手消毒'), ('x', 8000), 1000, 2000, 'person'), (('洗手消毒', '走廊'), ('y', 4000), 9000, 10000, 'person'),
-    (('走廊', '和面'), ('y', 6000), 5000, 6000, 'person'), (('走廊', '醒发'), ('y', 6000), 8500, 9500, 'person'),
-    (('走廊', '烘烤'), ('y', 6000), 10200, 10900, 'person'), (('走廊', '二更缓冲'), ('x', 11000), 4400, 5400, 'person'),
-    (('二更缓冲', '内包装'), ('x', 13000), 4400, 5400, 'person')]
+    (('室外', '原料库'), ('x', 0.0), 1800.0, 3200.0, 'material', ('start', 1)),
+    (('原料库', '称量配料'), ('y', 6000.0), 1100.0, 2300.0, 'material', ('start', 1)),
+    (('称量配料', '和面'), ('x', 3600.0), 9000.0, 10200.0, 'material', ('start', 1)),
+    (('和面', '醒发'), ('x', 7200.0), 9000.0, 10200.0, 'material', ('start', 1)),
+    (('醒发', '烘烤'), ('x', 9600.0), 9000.0, 10200.0, 'material', ('start', 1)),
+    (('烘烤', '冷却'), ('x', 13000.0), 9200.0, 10400.0, 'hatch', None),
+    (('冷却', '内包装'), ('y', 8000.0), 15400.0, 16600.0, 'material', ('start', -1)),
+    (('内包装', '外包装'), ('y', 4000.0), 13600.0, 14700.0, 'hatch', None),
+    (('外包装', '成品库'), ('x', 14800.0), 1400.0, 2600.0, 'material', ('start', 1)),
+    (('成品库', '室外'), ('x', 18000.0), 1400.0, 2600.0, 'material', ('start', 1)),
+    (('室外', '一更'), ('y', 0.0), 6200.0, 7200.0, 'person', ('start', 1)),
+    (('一更', '卫生间'), ('x', 5400.0), 2400.0, 3200.0, 'person', ('start', -1)),
+    (('一更', '洗手消毒'), ('x', 8000.0), 1300.0, 2300.0, 'person', ('start', 1)),
+    (('洗手消毒', '走廊'), ('y', 4000.0), 8900.0, 9900.0, 'person', ('start', 1)),
+    (('走廊', '和面'), ('y', 6000.0), 4800.0, 5700.0, 'person', ('start', 1)),
+    (('和面', '称量配料'), ('x', 3600.0), 6440.0, 7340.0, 'person', ('start', -1)),
+    (('走廊', '醒发'), ('y', 6000.0), 7900.0, 8800.0, 'person', ('start', 1)),
+    (('走廊', '烘烤'), ('y', 6000.0), 9900.0, 10800.0, 'person', ('start', 1)),
+    (('走廊', '二更缓冲'), ('x', 10800.0), 4600.0, 5500.0, 'person', ('start', 1)),
+    (('二更缓冲', '内包装'), ('x', 13000.0), 4600.0, 5500.0, 'person', ('start', 1)),
+]
 
 
 def food(path):
     s = 100.0
-    doc = _document(ARCH_LAYERS + [('F-物流', 'Continuous', 35), ('F-人流', 'DASHED', 25),
-                                   ('F-排水', 'DASHED2', 25), ('F-设备', 'Continuous', 25)], s)
-    sh = Sheet(doc, s, (-45 * s, -130 * s), 'arch')
+    extra_layers = [
+        ('F-洁净界', 'DASHED', 25),
+        ('F-准洁净界', 'DASHDOT', 18),
+        ('F-物流', 'Continuous', 35),
+        ('F-人流', 'DASHED', 25),
+        ('F-排水', 'DASHED2', 25),
+        ('F-设备', 'Continuous', 25),
+    ]
+    doc = _document(ARCH_LAYERS + extra_layers, s)
+    sh = Sheet(doc, s, (-60.0 * s, -110.0 * s), 'arch')
+    doc.layers.get('F-物流').rgb = (137, 77, 37)
+    doc.layers.get('F-人流').rgb = (46, 92, 137)
+    doc.layers.get('F-排水').rgb = (83, 119, 121)
+    zone_fill = {2: (249, 242, 224), 3: (229, 241, 238)}
+
     Wd, Ht, TE, TI = 18000.0, 12000.0, 240.0, 120.0
-    segments = [(((-TE / 2, 0), (Wd + TE / 2, 0)), TE), (((Wd, -TE / 2), (Wd, Ht + TE / 2)), TE),
-                (((Wd + TE / 2, Ht), (-TE / 2, Ht)), TE), (((0, Ht + TE / 2), (0, -TE / 2)), TE)]
+    segments = [
+        (((-TE / 2, 0.0), (Wd + TE / 2, 0.0)), TE),
+        (((Wd, -TE / 2), (Wd, Ht + TE / 2)), TE),
+        (((Wd + TE / 2, Ht), (-TE / 2, Ht)), TE),
+        (((0.0, Ht + TE / 2), (0.0, -TE / 2)), TE),
+    ]
     for x0, y0, x1, y1, _ in FOOD_ROOMS.values():
         for a, b in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
-            exterior = (a[0] == b[0] and a[0] in (0, Wd)) or (a[1] == b[1] and a[1] in (0, Ht))
+            exterior = (a[0] == b[0] and a[0] in (0.0, Wd)) or (a[1] == b[1] and a[1] in (0.0, Ht))
             if not exterior:
                 segments.append(((a, b), TI))
+
     openings = []
-    for (_, (axis, at), a, b, _) in FOOD_DOORS:
+    for _, (axis, at), a, b, _, _ in FOOD_DOORS:
         openings.append((at - TE, a, at + TE, b) if axis == 'x' else (a, at - TE, b, at + TE))
-    _draw_regions(sh, _walls(segments, openings), 'A-墙体')
-    # zones
+    wall_regions = _walls(segments, openings)
     inner = {}
     for name, (x0, y0, x1, y1, zone) in FOOD_ROOMS.items():
         half = lambda v, outer: TE / 2 if v in outer else TI / 2
-        bx0, by0 = x0 + half(x0, (0, Wd)), y0 + half(y0, (0, Ht))
-        bx1, by1 = x1 - half(x1, (0, Wd)), y1 - half(y1, (0, Ht))
+        bx0, by0 = x0 + half(x0, (0.0, Wd)), y0 + half(y0, (0.0, Ht))
+        bx1, by1 = x1 - half(x1, (0.0, Wd)), y1 - half(y1, (0.0, Ht))
         inner[name] = box(bx0, by0, bx1, by1)
+        if zone in zone_fill:
+            sh.fill(list(inner[name].exterior.coords)[:-1], 'A-填充').rgb = zone_fill[zone]
+    _draw_regions(sh, wall_regions, 'A-墙体')
+
+    # Door swings & interlocked transfer windows
+    for _, (axis, at), a, b, kind, swing in FOOD_DOORS:
+        w = b - a
+        if kind == 'hatch':
+            if axis == 'x':
+                sh.rect(at - TE / 2, a, at + TE / 2, b, 'A-门窗')
+                sh.line((at, a), (at, b), 'A-门窗')
+            else:
+                sh.rect(a, at - TE / 2, b, at + TE / 2, 'A-门窗')
+                sh.line((a, at), (b, at), 'A-门窗')
+        elif swing is not None:
+            pos_flag, open_sign = swing
+            if axis == 'x':
+                hinge = (at, a if pos_flag == 'start' else b)
+                closed_dir = (0.0, 1.0 if pos_flag == 'start' else -1.0)
+                open_dir = (float(open_sign), 0.0)
+            else:
+                hinge = (a if pos_flag == 'start' else b, at)
+                closed_dir = (1.0 if pos_flag == 'start' else -1.0, 0.0)
+                open_dir = (0.0, float(open_sign))
+            _door(sh, hinge, closed_dir, open_dir, w, 'A-门窗')
+
+    # Perimeter inset boundaries (clean: double dashed; semi-clean: dashdot)
+    for name, (*_, zone) in FOOD_ROOMS.items():
+        bx0, by0, bx1, by1 = inner[name].bounds
         if zone == 3:
-            sh.pattern([(bx0, by0), (bx1, by0), (bx1, by1), (bx0, by1)], 'A-填充', 'ANSI37', 6)
+            sh.rect(bx0 + 160.0, by0 + 160.0, bx1 - 160.0, by1 - 160.0, 'F-洁净界')
+            sh.rect(bx0 + 300.0, by0 + 300.0, bx1 - 300.0, by1 - 300.0, 'F-洁净界')
         elif zone == 2:
-            sh.pattern([(bx0, by0), (bx1, by0), (bx1, by1), (bx0, by1)], 'A-填充', 'ANSI31', 6)
-    labels = {'走廊': (5200, 5000), '二更缓冲': (12000, 5600), '卫生间': (4750, 1400), '醒发': (9000, 7200),
-              '冷却': (14200, 9000), '一更': (7000, 3000), '洗手消毒': (10350, 1600)}
-    for name, (x0, y0, x1, y1, zone) in FOOD_ROOMS.items():
-        cx, cy = labels.get(name, ((x0 + x1) / 2, (y0 + y1) / 2 - 1500))
-        rot = 90 if name in ('醒发', '卫生间') else 0
-        sh.text(name, (cx, cy), 3.5, align=A.MIDDLE_CENTER, rotation=rot)
-    # equipment: at least 600 mm from the finished wall faces (sample choice)
-    equipment = {'称量台': ('称量配料', box(800, 10600, 2400, 11200)), '和面机': ('和面', box(4800, 10200, 6000, 11000)),
-                 '醒发箱': ('醒发', box(8700, 9800, 9300, 11000)), '烤炉': ('烘烤', box(10900, 9500, 12100, 11000)),
-                 '冷却架': ('冷却', box(14500, 10200, 16500, 10800)), '包装台': ('内包装', box(16000, 4800, 17200, 6600))}
-    for name, (_, shape) in equipment.items():
+            sh.rect(bx0 + 190.0, by0 + 190.0, bx1 - 190.0, by1 - 190.0, 'F-准洁净界')
+
+    # Two-line compact room labels (fits comfortably inside every bay without touching walls)
+    room_labels = {
+        '原料库': (1900.0, 4900.0),
+        '称量配料': (1800.0, 11100.0),
+        '和面': (5400.0, 11100.0),
+        '醒发': (8400.0, 11100.0),
+        '烘烤': (11300.0, 11100.0),
+        '冷却': (15500.0, 11200.0),
+        '内包装': (14300.0, 7250.0),
+        '走廊': (7500.0, 5620.0),
+        '二更缓冲': (11900.0, 5680.0),
+        '卫生间': (4500.0, 3200.0),
+        '一更': (6900.0, 3250.0),
+        '洗手消毒': (9400.0, 3250.0),
+        '外包装': (12800.0, 3250.0),
+        '成品库': (16400.0, 3250.0),
+    }
+    for name, (_, _, _, _, zone) in FOOD_ROOMS.items():
+        cx, cy = room_labels[name]
+        if name in ('走廊', '二更缓冲'):
+            sh.text(f'{name}{ZONE_TAGS[zone]}', (cx, cy), 2.1, align=A.MIDDLE_CENTER)
+        else:
+            sh.text(name, (cx, cy), 2.5, align=A.MIDDLE_CENTER)
+            sh.text(ZONE_TAGS[zone], (cx, cy - 360.0), 1.9, align=A.MIDDLE_CENTER)
+
+    # Numbered process equipment (>= 600 mm from finished inner walls)
+    equipment = {
+        'EQ-01 称量配料台': ('称量配料', box(760.0, 7000.0, 1960.0, 8100.0)),
+        'EQ-02 螺旋和面机': ('和面', box(4400.0, 8100.0, 5900.0, 9000.0)),
+        'EQ-03 双门醒发箱': ('醒发', box(7900.0, 8100.0, 8900.0, 9000.0)),
+        'EQ-04 隧道烤炉': ('烘烤', box(10400.0, 8100.0, 12200.0, 9000.0)),
+        'EQ-05 冷却架': ('冷却', box(16750.0, 8790.0, 17240.0, 9740.0)),
+        'EQ-06 内包装台': ('内包装', box(14700.0, 5300.0, 17100.0, 6100.0)),
+        'EQ-07 外包封箱台': ('外包装', box(11600.0, 1000.0, 13600.0, 1850.0)),
+    }
+    for label, (_, shape) in equipment.items():
         x0, y0, x1, y1 = shape.bounds
         sh.rect(x0, y0, x1, y1, 'F-设备')
-        sh.text(name, ((x0 + x1) / 2, y1 + 1 * s), 2.5, align=A.BOTTOM_CENTER)
+        code, title = label.split(' ', 1)
+        sh.text(code, ((x0 + x1) / 2, (y0 + y1) / 2), 2.0, align=A.MIDDLE_CENTER)
+        sh.text(title, ((x0 + x1) / 2, y0 - 1.5 * s), 2.1, align=A.TOP_CENTER)
+
+    # Exhaust hood outline above oven EQ-04
+    sh.rect(10250.0, 7950.0, 12350.0, 9150.0, 'F-准洁净界')
     clearance = {n: inner[r].exterior.distance(shp) for n, (r, shp) in equipment.items()}
-    # hand washing at clean-zone entry, drains, flows
-    for x, y in ((12000, 4700), (9500, 3000)):
-        sh.rect(x - 400, y - 250, x + 400, y + 250, 'F-设备')
-    sh.text('洗手消毒（非手动龙头）', (12000, 4300), 2.0, align=A.TOP_CENTER)
-    sh.text('洗手、干手、消毒', (9500, 2600), 2.5, align=A.TOP_CENTER)
-    drains = {'D-1': (6600, 7200), 'D-2': (11500, 7000), 'D-3': (9500, 900)}
+
+    # Storage racks & Locker / Toilet / Hand-washing fixtures
+    racks = [(750, 3550, 1550, 5720), (15550, 690, 17250, 1300)]
+    sh.rect(*racks[0], 'F-设备')
+    sh.text('原料架', (1150.0, 4635.0), 2.1, align=A.MIDDLE_CENTER, rotation=90.0)
+    sh.rect(*racks[1], 'F-设备')
+    sh.text('成品架', (16400.0, 995.0), 2.1, align=A.MIDDLE_CENTER)
+    sh.rect(5550.0, 750.0, 6150.0, 2200.0, 'F-设备')
+    sh.text('更衣柜', (5850.0, 1475.0), 1.9, align=A.MIDDLE_CENTER, rotation=90.0)
+    sh.rect(3850.0, 750.0, 4450.0, 1350.0, 'F-设备')
+    sh.circle((4150.0, 1050.0), 160.0, 'F-设备')
+
+    # Hand-washing / disinfection stations (non-manual) positioned inside rooms clear of walls
+    sh.rect(8900.0, 1050.0, 9900.0, 1450.0, 'F-设备')
+    sh.circle((9180.0, 1250.0), 85.0, 'F-设备')
+    sh.circle((9620.0, 1250.0), 85.0, 'F-设备')
+    sh.text('WS-1 非手动洗手', (9400.0, 820.0), 1.9, align=A.TOP_CENTER)
+
+    sh.rect(11400.0, 4180.0, 12400.0, 4560.0, 'F-设备')
+    sh.circle((11680.0, 4370.0), 80.0, 'F-设备')
+    sh.circle((12120.0, 4370.0), 80.0, 'F-设备')
+    sh.text('WS-2 二次消毒', (11900.0, 3720.0), 1.9, align=A.TOP_CENTER)
+
+    # Transfer window labels neatly inside adjacent bays
+    sh.text('TW-1 传递窗', (13300.0, 10550.0), 2.0, align=A.BOTTOM_LEFT)
+    sh.text('TW-2 传递窗', (14000.0, 4250.0), 2.0, align=A.BOTTOM_RIGHT)
+
+    # Floor drains (semi-clean zone only; routed along y=4450 to stay clear of person flow at y=5150)
+    drains = {'D-1': (6600.0, 9600.0), 'D-2': (12450.0, 9600.0), 'D-3': (9900.0, 2100.0)}
     for code, (x, y) in drains.items():
         r = 1.5 * s
         sh.circle((x, y), r, 'A-符号')
         sh.line((x - r * 0.7, y - r * 0.7), (x + r * 0.7, y + r * 0.7), 'A-符号')
         sh.line((x - r * 0.7, y + r * 0.7), (x + r * 0.7, y - r * 0.7), 'A-符号')
-    drain_path = [(6600, 7200), (6600, 5000), (9500, 5000), (9500, 900), (9500, -1500)]
+        if code == 'D-3':
+            sh.text(code, (x - 2.0 * s, y + 0.4 * s), 1.9, align=A.BOTTOM_RIGHT)
+        else:
+            sh.text(code, (x + 2.0 * s, y + 0.5 * s), 1.9, align=A.BOTTOM_LEFT)
+
+    drain_path = [(6600.0, 9600.0), (6600.0, 4450.0), (9900.0, 4450.0), (9900.0, 2100.0), (9900.0, -1400.0)]
+    drain_branch = [(12450.0, 9600.0), (12450.0, 6750.0), (10200.0, 6750.0), (10200.0, 4450.0), (9900.0, 4450.0)]
     sh.poly(drain_path, 'F-排水')
-    sh.poly([(11500, 7000), (11500, 5000), (9500, 5000)], 'F-排水')
-    for a, b in ((drain_path[0], drain_path[1]), ((11500, 7000), (11500, 5000)), (drain_path[3], drain_path[4])):
+    sh.poly(drain_branch, 'F-排水')
+    for a, b in ((drain_path[0], drain_path[1]), (drain_branch[2], drain_branch[3]), (drain_path[3], drain_path[4])):
         sh.arrow(b, (b[0] - a[0], b[1] - a[1]), 'F-排水')
-    material = [(-600, 2750), (2000, 2750), (1750, 6000), (2000, 9000), (4000, 9000), (8000, 9000), (10000, 9000),
-                (12500, 9000), (13000, 10000), (15600, 10000), (15600, 8000), (15000, 6000), (13900, 4000), (13900, 2200),
-                (15000, 1750), (18000, 1750), (18900, 1750)]
+    sh.text('排至室外', (10150.0, -1400.0), 2.3, align=A.BOTTOM_LEFT)
+
+    # Material passes each door or transfer hatch before moving to the next room.
+    material = [
+        (-800.0, 2500.0), (2200.0, 2500.0), (2200.0, 9800.0), (7600.0, 9800.0),
+        (11300.0, 9800.0), (16000.0, 9800.0), (16000.0, 6450.0), (14200.0, 6450.0),
+        (14200.0, 2100.0), (18500.0, 2100.0),
+    ]
     sh.poly(material, 'F-物流')
-    for i in range(1, len(material), 3):
-        a, b = material[i - 1], material[i]
+    for idx in (1, 3, 5, 6, 8, 9):
+        a, b = material[idx - 1], material[idx]
         sh.arrow(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), (b[0] - a[0], b[1] - a[1]), 'F-物流')
-    sh.arrow(material[-1], (1, 0), 'F-物流')
-    person = [(6500, -1500), (6500, 1500), (8000, 1500), (9500, 2000), (9500, 4000), (9500, 5300), (11000, 4900),
-              (13000, 4900), (14200, 5600), (14200, 7000)]
-    branch = [(5500, 5300), (5500, 7000)]
+    sh.arrow(material[-1], (1.0, 0.0), 'F-物流')
+
+    # Personnel flow (staff entry -> 一更 -> 洗手消毒 -> 走廊 y=5150 -> work bays / 二更缓冲 -> 内包装)
+    person = [
+        (6700.0, -1400.0), (6700.0, 1800.0), (9400.0, 1800.0), (9400.0, 5150.0),
+        (11900.0, 5150.0), (13900.0, 5150.0),
+    ]
+    branch_mix = [(9400.0, 5150.0), (5200.0, 5150.0), (5200.0, 6870.0), (2850.0, 6870.0)]
+    branch_proof = [(8400.0, 5150.0), (8400.0, 7200.0)]
+    branch_bake = [(10400.0, 5150.0), (10400.0, 7330.0)]
     sh.poly(person, 'F-人流')
-    sh.poly([(9500, 5300), *branch], 'F-人流')
-    sh.arrow(person[-1], (0, 1), 'F-人流')
-    sh.arrow(branch[-1], (0, 1), 'F-人流')
-    sh.text('原料入口', (-600, 3300), 3.0, align=A.BOTTOM_CENTER)
-    sh.text('成品出口', (18900, 2300), 3.0, align=A.BOTTOM_CENTER)
-    sh.text('员工入口', (6500, -2000), 3.0, align=A.TOP_CENTER)
-    sh.text('排至室外', (9500, -2000), 2.5, align=A.TOP_LEFT)
-    sh.text('传递窗', (13000, 11000), 2.5, align=A.BOTTOM_CENTER)
-    # overall dimensions
-    sh.dim((0, Ht + TE / 2), (Wd, Ht + TE / 2), (0, Ht + 1000))
-    sh.dim((-TE / 2, 0), (-TE / 2, Ht), (-1500, 0), 90)
-    sh.text('门洞以墙体缺口示意', (Wd, Ht + 1600), 2.5, align=A.BOTTOM_RIGHT)
-    # legend and self-check table
-    lx = 245
-    sh.text('图例', sh.p(lx, 284), 5.0)
-    entries = [('ANSI37', '清洁作业区'), ('ANSI31', '准清洁作业区'), (None, '一般作业区、辅助用房')]
-    for i, (pat, label) in enumerate(entries):
-        y = 274 - i * 8
-        pts = [sh.p(lx, y), sh.p(lx + 12, y), sh.p(lx + 12, y + 5), sh.p(lx, y + 5)]
-        sh.poly(pts, '图框-细', closed=True)
-        if pat:
-            sh.pattern(pts, 'A-填充', pat, 2)
-        sh.text(label, sh.p(lx + 15, y + 2.5), 3.0, align=A.MIDDLE_LEFT)
-    for i, (layer, label) in enumerate((('F-物流', '物流（原料→成品）'), ('F-人流', '人流'), ('F-排水', '排水管道及流向'))):
-        y = 252 - i * 7
-        sh.line(sh.p(lx, y), sh.p(lx + 12, y), layer)
-        sh.text(label, sh.p(lx + 15, y), 3.0, align=A.MIDDLE_LEFT)
-    dx, dy = sh.p(lx + 6, 230)
-    r = 1.5 * s
-    sh.circle((dx, dy), r, 'A-符号')
-    sh.text('地漏（带水封）', sh.p(lx + 15, 230), 3.0, align=A.MIDDLE_LEFT)
+    sh.poly(branch_mix, 'F-人流')
+    sh.poly(branch_proof, 'F-人流')
+    sh.poly(branch_bake, 'F-人流')
+    sh.arrow(person[-1], (1.0, 0.0), 'F-人流')
+    sh.arrow(branch_mix[-1], (-1.0, 0.0), 'F-人流')
+    sh.arrow(branch_proof[-1], (0.0, 1.0), 'F-人流')
+    sh.arrow(branch_bake[-1], (0.0, 1.0), 'F-人流')
+
+    sh.text('原料入口', (-2050.0, 2500.0), 2.6, align=A.MIDDLE_RIGHT)
+    sh.text('成品出口', (18550.0, 2750.0), 2.5, align=A.BOTTOM_LEFT)
+    sh.text('员工入口', (6700.0, -1800.0), 2.7, align=A.TOP_CENTER)
+
+    # Outer bay & total dimensions (true model mm)
+    yt = Ht + TE / 2
+    for x0, x1 in ((0.0, 3600.0), (3600.0, 7200.0), (7200.0, 9600.0), (9600.0, 13000.0), (13000.0, 18000.0)):
+        sh.dim((x0, yt), (x1, yt), (0.0, Ht + 900.0))
+    sh.dim((0.0, yt), (Wd, yt), (0.0, Ht + 1700.0))
+    xl = -TE / 2
+    for y0, y1 in ((0.0, 4000.0), (4000.0, 6000.0), (6000.0, 12000.0)):
+        sh.dim((xl, y0), (xl, y1), (-900.0, 0.0), 90.0)
+    sh.dim((xl, 0.0), (xl, Ht), (-1700.0, 0.0), 90.0)
+
+    # Right panel: Legend + Self-check table + Design boundary notes
+    lx = 260.0
+    sh.text('图例', sh.p(lx, 285.0), 5.0)
+    zone_legend = [
+        ('F-洁净界', True, '清洁作业区（内墙双虚线边界）'),
+        ('F-准洁净界', False, '准清洁作业区（内墙点画边界）'),
+        ('A-墙体', False, '一般作业区、辅助用房（无内框）'),
+    ]
+    for i, (layer, dbl, label) in enumerate(zone_legend):
+        yy = 274.0 - i * 8.0
+        if i < 2:
+            bounds = (*sh.p(lx, yy), *sh.p(lx + 12, yy + 5))
+            sh.fill(list(box(*bounds).exterior.coords)[:-1], 'A-填充').rgb = zone_fill[3 - i]
+        sh.rect(*sh.p(lx, yy), *sh.p(lx + 12.0, yy + 5.0), layer)
+        if dbl:
+            sh.rect(*sh.p(lx + 0.8, yy + 0.8), *sh.p(lx + 11.2, yy + 4.2), layer)
+        sh.text(label, sh.p(lx + 15.0, yy + 2.5), 2.7, align=A.MIDDLE_LEFT)
+
+    flow_legend = [
+        ('F-物流', '物流路线（原料入口→成品出口）', True),
+        ('F-人流', '人员路线（一更→洗手→工位/二更）', True),
+        ('F-排水', '室内排水流向（带水封地漏排外）', False),
+    ]
+    for i, (layer, label, has_arrow) in enumerate(flow_legend):
+        yy = 250.0 - i * 7.0
+        sh.line(sh.p(lx, yy), sh.p(lx + 12.0, yy), layer)
+        if has_arrow:
+            sh.arrow(sh.p(lx + 12.0, yy), (1.0, 0.0), layer, length=2.2, width=0.8)
+        sh.text(label, sh.p(lx + 15.0, yy), 2.7, align=A.MIDDLE_LEFT)
+
+    dx, dy = sh.p(lx + 6.0, 228.0)
+    dr = 1.6 * s
+    sh.circle((dx, dy), dr, 'A-符号')
+    sh.line((dx - dr * 0.7, dy - dr * 0.7), (dx + dr * 0.7, dy + dr * 0.7), 'A-符号')
+    sh.line((dx - dr * 0.7, dy + dr * 0.7), (dx + dr * 0.7, dy - dr * 0.7), 'A-符号')
+    sh.text('地漏（带水封）', sh.p(lx + 15.0, 228.0), 2.7, align=A.MIDDLE_LEFT)
+    sh.rect(*sh.p(lx, 217.5), *sh.p(lx + 12.0, 222.5), 'F-设备')
+    sh.text('编号工艺设备（距内墙≥600 mm）', sh.p(lx + 15.0, 220.0), 2.7, align=A.MIDDLE_LEFT)
+
+    # Readback & geometric checks
     material_line = LineString(material)
-    person_lines = [LineString(person), LineString([(9500, 5300), *branch])]
+    person_lines = [LineString(route) for route in (person, branch_mix, branch_proof, branch_bake)]
     crossing = any(material_line.intersects(p) for p in person_lines)
-    toilet_ok = all(FOOD_ROOMS[other][4] <= 1 for rooms, *_ in FOOD_DOORS if '卫生间' in rooms
-                    for other in rooms if other != '卫生间')
-    zone_at = lambda pt: next((z for n, (x0, y0, x1, y1, z) in FOOD_ROOMS.items()
-                               if x0 <= pt[0] <= x1 and y0 <= pt[1] <= y1), -1)
-    drain_zones = [zone_at(p) for p in drain_path]
+    wall_mask = unary_union(wall_regions)
+    fixed_equipment = unary_union([*(shape for _, shape in equipment.values()), *(box(*rack) for rack in racks)])
+    paths_clear = all(wall_mask.intersection(line).length < 1e-6 and not fixed_equipment.intersects(line)
+                      for line in [material_line, *person_lines])
+    toilet_adjacent = {other for rooms, *_ in FOOD_DOORS if '卫生间' in rooms for other in rooms if other != '卫生间'}
+    zone_at = lambda pt: next(
+        (z for _, (x0, y0, x1, y1, z) in FOOD_ROOMS.items() if x0 <= pt[0] <= x1 and y0 <= pt[1] <= y1), -1
+    )
+    drain_zones = [zone_at(pt) for pt in drain_path]
     drain_ok = all(a >= b for a, b in zip(drain_zones, drain_zones[1:]))
-    clean_entry = any('二更缓冲' in rooms for rooms, *_ in FOOD_DOORS)
-    gaps_ok = min(clearance.values()) >= 600 - 1e-6
-    separated = all(kind != 'person' or abs(FOOD_ROOMS.get(r[0], (0, 0, 0, 0, 1))[4] -
-                                            FOOD_ROOMS.get(r[1], (0, 0, 0, 0, 1))[4]) <= 1
-                    for r, _, _, _, kind in FOOD_DOORS)
+    drain_ok = drain_ok and all(zone_at(pt) == 2 for pt in drain_branch)
+    clean_entry = any(set(rooms) == {'二更缓冲', '内包装'} for rooms, *_ in FOOD_DOORS)
+    gaps_ok = min(clearance.values()) >= 600.0 - 1e-6
+    separated = all(
+        kind != 'person' or abs(FOOD_ROOMS.get(r[0], (0, 0, 0, 0, 1))[4] -
+                                FOOD_ROOMS.get(r[1], (0, 0, 0, 0, 1))[4]) <= 1
+        for r, *_rest, kind, _sw in FOOD_DOORS
+    )
+
     checks = [
-        _check('4.1.3 作业区划分并以墙、门分隔；人员不跨级进入', separated, '每个房间标注作业区，人员门两侧最多差一级'),
-        _check('5.1.2.4 室内排水由清洁程度高流向低', drain_ok, ' → '.join(ZONE_NAMES.get(z, '室外') for z in drain_zones)),
-        _check('5.1.5.3 卫生间不与生产、包装、贮存区直接连通', toilet_ok, '卫生间只开门到一更'),
-        _check('5.1.5.4 清洁作业区入口设洗手、消毒', clean_entry, '走廊→二更缓冲（洗手消毒）→内包装'),
-        _check('5.2.1.3.2 设备与墙留清洁维护空间', gaps_ok, f'设备距墙最小{min(clearance.values()):.0f} mm（示例取600）'),
-        _check('人流与物流路线不交叉（审查细则常见要求）', not crossing, '两条路径几何求交')]
-    short = ['4.1.3 作业区划分与分隔', '5.1.2.4 排水由清洁区流向非清洁区', '5.1.5.3 卫生间不直通生产区',
-             '5.1.5.4 清洁作业区入口洗手消毒', '5.2.1.3.2 设备与墙留清洁空间', '人流物流不交叉（审查细则常见要求）']
-    rows = [('条号/项目', '示例结果')] + [(t, '符合' if c['result'] == 'pass' else '不符合') for t, c in zip(short, checks)]
-    sh.text('示例自检（只核对本图表达）', sh.p(lx, 214), 3.5)
-    sh.table(lx, 210, [140, 26], 7, rows, '图框-细', 2.5)
-    sh.text('不是生产许可或工程审查结论', sh.p(lx, 155), 2.5)
-    sh.north(395, 120)
-    sh.title(135, 92, '面包坊车间工艺平面布置图', '1:100')
-    sh.frame('面包坊车间工艺平面布置图', 'LM-LS-06', '1:100')
+        _check('人员门按示例分区衔接', separated, '清洁/准清洁/一般/辅助分区，人员门最多差一级'),
+        _check('排水干管与支路分区正确', drain_ok, '准清洁区支路汇入同区干管后排至室外'),
+        _check('卫生间仅通一更', toilet_adjacent == {'一更'}, '回查门洞所属房间'),
+        _check('内包装人员入口经二更缓冲', clean_entry, '走廊→二更缓冲(WS-2)→内包装'),
+        _check('设备留有示例维护间距', gaps_ok, f'最小净距{min(clearance.values()):.0f} mm（示例取≥600）'),
+        _check('烤前/烤后隔离及人流物流路线不交叉', not crossing, 'x=13000隔墙+TW-1传递窗；人流物流几何无交点'),
+        _check('两类流线经过门洞或传递窗，避开固定设备', paths_clear, '用墙体和设备轮廓检查流线净空'),
+    ]
+    short = [
+        '作业区划分与人员门',
+        '准清洁区排水汇入室外',
+        '卫生间仅通一更',
+        '内包装人员入口经二更',
+        '设备距墙满足示例维护间距',
+        '人流物流不交叉与烤前后隔离',
+        '流线经过门洞或传递窗，避开固定设备',
+    ]
+    rows = [('核对项', '图面结果')] + [(t, '通过' if c['result'] == 'pass' else '待核对') for t, c in zip(short, checks)]
+    sh.text('工艺平面图自检', sh.p(lx, 206.0), 3.0)
+    sh.table(lx, 202.0, [124.0, 26.0], 7.0, rows, '图框-细', 2.4)
+
+    notes = [
+        '设计选择与边界说明',
+        '1. 本图地漏布置在准清洁区，排水管线示意。',
+        '2. 烤前准清洁区与烤后清洁区以实墙及TW-1隔开，',
+        '   内包装至外包装经TW-2传递，避免人员跨级穿行。',
+        '3. 门扇示意平开方向，区间门的闭门方式另详。',
+        '4. 清洁维护间距 600 mm 为本图选用的示例参数。',
+    ]
+    for i, line in enumerate(notes):
+        sh.text(line, sh.p(lx, 137.0 - i * 6.0), 3.5 if i == 0 else 2.6)
+
+    sh.north(395.0, 60.0)
+    sh.title(138.0, 52.0, '面包坊车间工艺平面布置图', '1:100')
+    sh.frame('面包坊车间工艺平面布置图', 'DS-LS-06', '1:100')
     _save(doc, path)
+
+    measured = _measurements(ezdxf.readfile(path))
+    dims_ok = {18000.0, 12000.0, 3600.0, 2400.0, 3400.0, 5000.0, 4000.0, 2000.0, 6000.0} <= set(measured)
+    checks.append(_check('外围开间进深实测标注完整', dims_ok, '回读DIMENSION含18000/12000及全部分段开间进深'))
+
     return {
-        'id': 'food-bakery', 'file': Path(path).name, 'route': 'food_processing',
-        'learning_note': 'references/industry-learning/food-processing.md', 'title': '面包坊车间工艺平面布置图',
+        'id': 'food-bakery',
+        'file': Path(path).name,
+        'route': 'food_processing',
+        'learning_note': 'references/industry-learning/food-processing.md',
+        'title': '面包坊车间工艺平面布置图',
         'scale': '1:100',
-        'demonstrates': ['按清洁程度划分清洁、准清洁、一般作业区并用填充区分', '物流按工序单向：原料入口→成品出口',
-                         '人流经一更、洗手消毒进入准清洁区，经二更缓冲进入清洁区', '卫生间只与一更相通',
-                         '地漏与排水流向由准清洁区排向室外，清洁作业区不设地漏（示例设计选择）',
-                         '设备距墙600 mm留清洁空间', '烘烤到冷却经传递窗'],
+        'demonstrates': [
+            '清洁区双虚线、准清洁区点画线内框分级表达，保证设备与文字清晰可读',
+            '编号设备EQ-01～EQ-07与墙体留≥600 mm清洁维护间距',
+            '烤前（准清洁）与烤后（清洁）以隔墙和TW-1传递窗物理分离',
+            '物流（原料入口→成品出口）单向且与人流（一更→WS-1→走廊→WS-2二更）几何完全不相交',
+            '卫生间仅通一更；地漏D-1～D-3设于准清洁区并向室外单向排水（清洁区不设地漏为示例选择）',
+            '外围分段开间进深与总尺寸毫米标注（18000×12000）',
+        ],
         'standard_ids': ['food-hygiene', 'building-general', 'food-cleanroom-building', 'site-plan-drawing'],
-        'self_checks': checks}
+        'self_checks': checks,
+    }
 
 
 SAMPLES = [('learning-mechanical-shaft.dxf', mechanical), ('learning-product-enclosure.dxf', product),

@@ -71,6 +71,12 @@ npx github:luomufanye-cloud/draftseal --target claude
 
 Choose `claude`, `codex`, `cursor`, `codebuddy`, `agents`, or `all` with `--target`. Use `--dry-run` to preview the installation. The installer uses the `luomu-cad` skill directory and updates existing checkouts in place. The previous `npx github:luomufanye-cloud/luomu-cad` command also works.
 
+If npm reports a Git error when resolving a `github:` URL, launch the installer from GitHub's HTTPS source archive.
+
+```sh
+npm exec --yes --package=https://codeload.github.com/luomufanye-cloud/draftseal/tar.gz/refs/heads/main -- draftseal --target claude
+```
+
 ### 2. Verify Installation & Offline Generation
 
 On **Windows** (PowerShell, from the repo/skill root):

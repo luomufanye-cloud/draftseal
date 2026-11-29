@@ -304,6 +304,12 @@ npx github:luomufanye-cloud/draftseal --target claude
 
 `--target` 可选 `claude` / `codex` / `cursor` / `codebuddy` / `agents`，多个用逗号隔开，`all` 为全部。默认只安装到已有 Skills 目录的宿主。用 `--dry-run` 预览安装计划。安装器会检查目标目录的仓库归属。已有 `luomu-cad` 安装在原目录更新，旧命令 `npx github:luomufanye-cloud/luomu-cad` 仍可使用。
 
+如果 npm 解析 `github:` 地址时报告 Git 错误，可从 GitHub 的 HTTPS 源码包启动安装器。
+
+```sh
+npm exec --yes --package=https://codeload.github.com/luomufanye-cloud/draftseal/tar.gz/refs/heads/main -- draftseal --target claude
+```
+
 > **能力状态以 [capabilities.yaml](capabilities.yaml) 为唯一真源。** 每项能力的 `verified` / `pilot` / `blocked` 等级、依赖条件、限制与验证证据路径都写在里面；文档描述与它冲突时以它为准。给 Agent 派活之前先查这一份，比读 60 篇散文快得多。
 
 ---

@@ -10,6 +10,7 @@ Offline DXF generation and vector PDF intake run without AutoCAD. Native DWG rea
 
 - [English overview and installation](README.en.md)
 - [Chinese overview and installation](README.md)
+- [HTTPS source archive for the installer](https://codeload.github.com/luomufanye-cloud/draftseal/tar.gz/refs/heads/main)
 - [Released packages](https://github.com/luomufanye-cloud/draftseal/releases)
 - [Skill instructions](SKILL.md)
 - [MCP and CLI documentation](references/usage.md)

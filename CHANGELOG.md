@@ -4,6 +4,12 @@
 
 摘要：记录版本功能、文档和验证方面的变化。
 
+## 待发布
+
+- GitHub 仓库迁至 [DraftSeal](https://github.com/luomufanye-cloud/draftseal)，同步更新中英文首页和 `llms.txt` 文档索引。
+- 技能目录使用 `luomu-cad`，现有安装可以直接更新。命令行同时提供 `draftseal` 和 `luomu-cad`，已发布的 1.0.0 附件沿用原文件名。
+- MCP 增加准备、启动和查询三个独立审查入口，兼容原 `workbench_review_agent` 调用。增加 Python 3.12 回归、代码质量检查和离线性能基准。
+
 ## 1.0.0 · 2026-11-27
 
 - 发布页统一提供一个通用源码包，按宿主支持的 Agent Skills、stdio MCP 或命令行接入。

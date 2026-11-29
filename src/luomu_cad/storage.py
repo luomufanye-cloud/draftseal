@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import shutil
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -159,7 +160,7 @@ def workspace_lock(root: Path):
         stream.seek(0)
         acquired = False
         try:
-            if os.name == "nt":
+            if sys.platform == "win32":
                 import msvcrt
                 msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
             else:
@@ -173,7 +174,7 @@ def workspace_lock(root: Path):
         finally:
             if acquired:
                 stream.seek(0)
-                if os.name == "nt":
+                if sys.platform == "win32":
                     msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
                 else:
                     fcntl.flock(stream.fileno(), fcntl.LOCK_UN)

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Luomu CAD skill installer.
+ * DraftSeal skill installer.
  *
- *   npx github:luomufanye-cloud/luomu-cad --target claude
+ *   npx github:luomufanye-cloud/draftseal --target claude
  *
  * What it does:
  *   - clones (or fast-forwards) this repository into an existing agent skills directory
@@ -22,7 +22,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const REPO = "https://github.com/luomufanye-cloud/luomu-cad.git";
+const REPO = "https://github.com/luomufanye-cloud/draftseal.git";
+const LEGACY_REPO = "https://github.com/luomufanye-cloud/luomu-cad.git";
+// Match SKILL.md's name so every host can discover the installed skill.
 const DIR_NAME = "luomu-cad";
 
 /** skill roots are resolved from the home directory, never hardcoded. */
@@ -56,9 +58,9 @@ if (!explicitTarget && argv.some((a) => a === "--target" || a.startsWith("--targ
 
 if (has("--help") || has("-h")) {
   console.log(`
-Luomu CAD skill installer
+DraftSeal skill installer
 
-  npx github:luomufanye-cloud/luomu-cad --target claude
+  npx github:luomufanye-cloud/draftseal --target claude
 
 Options
   --target a,b        install into these hosts (${Object.keys(TARGETS).join(", ")}, or "all")
@@ -107,6 +109,8 @@ function normalizeRemote(url) {
     .replace(/\.git$/, "");
 }
 
+const PROJECT_REMOTES = new Set([REPO, LEGACY_REPO].map(normalizeRemote));
+
 /** true when the directory is a checkout of this project. */
 function isOurCheckout(dir) {
   if (!fs.existsSync(path.join(dir, "SKILL.md"))) return false;
@@ -117,7 +121,7 @@ function isOurCheckout(dir) {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
-    return normalizeRemote(url) === normalizeRemote(REPO);
+    return PROJECT_REMOTES.has(normalizeRemote(url));
   } catch {
     return false;
   }
@@ -197,7 +201,7 @@ function installOne(host) {
 }
 
 function main() {
-  log("Luomu CAD skill installer");
+  log("DraftSeal skill installer");
   if (dryRun) log("(dry-run: no files will be written)");
 
   if (!gitAvailable()) {

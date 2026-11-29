@@ -8,7 +8,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 INSTALLER = ROOT / 'install.mjs'
-REPO = 'https://github.com/luomufanye-cloud/luomu-cad.git'
+REPO = 'https://github.com/luomufanye-cloud/draftseal.git'
+LEGACY_REPO = 'https://github.com/luomufanye-cloud/luomu-cad.git'
 
 pytestmark = pytest.mark.skipif(shutil.which('node') is None or shutil.which('git') is None,
                                 reason='installer tests need node and git')
@@ -62,6 +63,7 @@ def test_equals_form_selects_the_target(home):
     assert result.returncode == 0, result.stdout + result.stderr
     assert '[codex]' in result.stdout
     assert '[claude]' not in result.stdout
+    assert f'git clone --depth 1 {REPO} {home / ".codex" / "skills" / "luomu-cad"}' in result.stdout
 
 
 @pytest.mark.parametrize('args', [('--dry-run', '--target'), ('--target=', '--dry-run'),
@@ -72,7 +74,7 @@ def test_target_without_a_value_is_an_error(home, args):
     assert 'needs a value' in result.stderr
 
 
-@pytest.mark.parametrize('origin', [REPO, 'git@github.com:luomufanye-cloud/luomu-cad.git',
+@pytest.mark.parametrize('origin', [REPO, LEGACY_REPO, 'git@github.com:luomufanye-cloud/draftseal.git',
                                     'https://user:token@github.com/LuomuFanye-Cloud/luomu-cad/'])
 def test_own_checkout_is_recognised_in_any_spelling(home, dest, origin):
     _repository(dest, 'local', _env(home), origin)
@@ -89,6 +91,30 @@ def test_similarly_named_repository_is_refused_and_left_untouched(home, dest, or
     assert result.returncode == 1
     assert 'not a checkout of this repository' in result.stdout
     assert (dest / 'SKILL.md').read_text(encoding='utf-8') == 'local'
+
+
+@pytest.mark.parametrize('origin', [REPO, LEGACY_REPO])
+def test_update_reuses_the_installed_directory(home, dest, tmp_path, origin):
+    upstream = tmp_path / 'upstream'
+    bare = tmp_path / 'upstream.git'
+    env = _env(home)
+    _repository(upstream, 'initial skill', env)
+    _git(env, 'clone', '-q', '--bare', str(upstream), str(bare))
+    redirect = {
+        'GIT_CONFIG_COUNT': '1', 'GIT_CONFIG_KEY_0': f'url.{bare.as_uri()}.insteadOf',
+        'GIT_CONFIG_VALUE_0': origin,
+    }
+    _git(_env(home, redirect), 'clone', '-q', origin, str(dest))
+    (upstream / 'SKILL.md').write_text('updated skill', encoding='utf-8')
+    _git(env, 'commit', '-q', '-am', 'update the skill', cwd=upstream)
+    _git(env, 'push', '-q', str(bare), 'HEAD', cwd=upstream)
+
+    result = _install(home, '--target', 'claude', extra_env=redirect)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert 'claude: updated' in result.stdout
+    assert (dest / 'SKILL.md').read_text(encoding='utf-8') == 'updated skill'
+    assert list(dest.parent.iterdir()) == [dest]
 
 
 def test_force_reinstall_recovers_a_checkout_that_cannot_fast_forward(home, dest, tmp_path):

@@ -88,6 +88,10 @@ capabilities:
       - "默认写回 source_job 原图，暂存核对通过后才替换；new_copy=true 才另建副本"
       - "以最新基线 SHA256 为基线做增量，不重跑旧脚本覆盖整图"
       - "几何更新后须核对显示文字，防止图上仍是旧数值"
+    to_verify:
+      - "输入合法的 source_job、expected_revision 与洞口变更，默认原地写回原图且范围外实体哈希保持不变"
+      - "传入过期 revision、不存在的 opening_id、非法洞口尺寸或中途中断时，拒绝修改并保持原 DXF 与清单完整"
+      - "传入 new_copy=true 时仅在新 job_id 目录生成副本且不修改源目录，回读修改后尺寸标注文字与几何一致"
 
   - id: source-faithful-redraw
     title: "按独立源清单构建可编辑复绘（原生尺寸、样条控制点、实心填充、XCLIP 裁切）"
@@ -140,6 +144,10 @@ capabilities:
     limitations:
       - "不承担五金孔位、生产开料或整套室内施工图"
       - "柜身高与含收口总高、成品宽与墙间净宽须明确区分"
+    to_verify:
+      - "输入 examples/casework.json 等明确毫米柜体参数，生成平面、正立面与侧剖视图并回读验证跨图尺寸一致"
+      - "修改柜体高度后仅更新立面与剖面且不改变平面；outline 模式不虚构板厚"
+      - "重复输出冲突、缺失或歧义尺寸输入在落盘前拒绝并保留源文件；按需导出 PDF 时纸张与线重符合设定"
 
   - id: shared-project-atlas
     title: "房间级平面、完成面、立面、定向剖面与目录图册（PDF 按需导出）"
@@ -151,6 +159,10 @@ capabilities:
       - "默认只输出 DXF，export_pdf=true 才生成 PDF；已有图册目录默认原地修订"
       - "当前不包含 19 类完整施工图"
       - "不含灯具回路、给排水拓扑、铺装排版与构造层深化"
+    to_verify:
+      - "输入 examples/shared-project.json 等房间项目参数，生成平面、完成面、立面、剖面与图册目录且默认不输出 PDF"
+      - "原地修订房间或柜体参数时仅更新受影响图页与索引，并拦截过期 revision 或内容篡改"
+      - "传入非法项目结构时在写出前拒绝；传入 export_pdf=true 时生成目录图册 PDF 并核对受影响视图"
 
   - id: source-inventory
     title: "参考 DXF 构件清点、套块变换与尺寸链核对"
@@ -160,6 +172,9 @@ capabilities:
     evidence: ["references/cad-source-intake.md", "tests/test_source_inventory.py"]
     limitations:
       - "不自动识图、不改墙；轴线、墙面与洞口边不得相互替代"
+    to_verify:
+      - "读取含嵌套图块、镜像变换、非零基点、阵列与非均匀缩放圆弧的 DXF，保留实例属性与单位边界且不改动源文件"
+      - "核对分段尺寸与总长、偏移轴线及递减尺寸链冲突，并在未知单位、循环块引用或空输入时拒绝通过"
 
   - id: furnishing-layout
     title: "矩形家具布局与通行净距求解"
@@ -170,6 +185,9 @@ capabilities:
     limitations:
       - "不碰撞或矩形求解成功不等于布局合理"
       - "独立摆放须有功能依据，参考复绘不得自行重排"
+    to_verify:
+      - "输入矩形房间边界、出入口保留区、家具尺寸与通行净距，求解后回读验证无碰撞且未侵占出入口通道"
+      - "输入非矩形/不规则边界、未实现旋转约束或未映射保留区时明确拒绝求解，不以矩形结果冒充满足约束"
 
   # ---------- B. 活动 AutoCAD：Windows 专用 ----------
   - id: live-cad-read
@@ -232,6 +250,9 @@ capabilities:
     evidence: ["references/release-validation-0.15.md", "tests/test_native_delivery.py"]
     limitations:
       - "原生证据需绑定读取器并实际校验，字段名支持不等于实际读取"
+    to_verify:
+      - "在持久化 Windows AutoCAD MCP 会话中对同一活动文档执行实体数据与尺寸定义二次回读，验证原生几何与事实快照一致性"
+      - "校验文档路径/句柄/实体篡改或未绑定读取器时拒绝放行，且离线对应预览明确标注为回读渲染而非原生打印"
 
   - id: text-style-and-dimensions
     title: "中文字体配置与原生尺寸样式"
@@ -241,11 +262,14 @@ capabilities:
     evidence: ["references/text-and-dimensions.md"]
     limitations:
       - "不改全局尺寸样式，不用固定文字掩盖错误测量"
+    to_verify:
+      - "在允许写入的 AutoCAD 会话中配置中文字体并写入原生标注，回读样式名、字体文件、短界线参数与真实测量值"
+      - "验证不篡改既有全局标注样式，且 dimension.text_override 缺少 <> 实测值占位符或输入非法参数时被拒绝"
 
   # ---------- C. 独立审查与交付 ----------
   - id: independent-review-agent
     title: "独立审查子代理：哈希锁定原件、只读取证、后台作业"
-    entries: [workbench_review_agent]
+    entries: [workbench_review_prepare, workbench_review_start, workbench_review_status, workbench_review_agent]
     status: pilot
     requires: [offline]
     evidence: ["references/review-agent-jobs.md", "references/reviewer-installation.md", "tests/test_review_jobs.py"]
@@ -253,6 +277,9 @@ capabilities:
       - "fixture 测试不请求模型 API、不碰 CAD、不证明识图准确率"
       - "后台 ready 只代表独立报告可用，不等于交付放行"
       - "未逐个实测全部模型"
+    to_verify:
+      - "通过 prepare 从原合同导出仅含原件与哈希的 packet，校验不泄漏制作方结论或预期答案，并覆盖 Codex 与 CodeBuddy 宿主参数"
+      - "通过 start/status 查询固定后台 worker 真实状态，校验同 ID 冲突、未显式授权 home（缺少 opt-in）及凭证或证据缺失时拒绝放行"
 
   - id: delivery-gate
     title: "客户需求绑定与逐项交付检查"
@@ -263,6 +290,9 @@ capabilities:
     limitations:
       - "构建工具 ok、版本发布和测试通过不代表客户验收"
       - "DWG 最终验收须同一活动 MCP 会话的受信原生回读"
+    to_verify:
+      - "绑定原始任务书哈希、行业白名单、标准依据与独立审查报告后重新打开实际交付文件（DXF/PDF/DWG 原生回读）完成逐需求校验"
+      - "验证模板未填、过期文件、篡改产物哈希、替身 PDF、未实现油墨线重或缺失必需格式时均拒绝签发 accepted_for_delivery=true"
 
   - id: shared-task-coordination
     title: "共享 CAD 任务占用、分项授权与修订冲突"
@@ -304,6 +334,9 @@ capabilities:
     evidence: ["references/professional-cad.md", "references/professional-profiles.json", "tests/test_professional.py"]
     limitations:
       - "专业模板与语义检查需逐项对应实际证据"
+    to_verify:
+      - "按 13 类专业配置分别对真实 DXF 执行轮廓、距离、闭合面积、方向、ByBlock 线宽继承与缩放多段线宽度实测"
+      - "校验源契约篡改、空模板、缺失或非法期望值及跨行业混用规则时均在对应检查项返回失败"
 
   - id: standards-basis
     title: "跨行业标准索引与项目标准依据记录"
@@ -345,6 +378,9 @@ capabilities:
     limitations:
       - "按任务需要安装独立实体运行时"
       - "命令成功不等于要求通过"
+    to_verify:
+      - "在独立实体运行时中执行 examples/solid-mounting-plate.py 等参数化脚本，导出并回读 STEP 实体、包围盒、体积、四视图与原坐标差集体积"
+      - "校验非闭合实体、STEP 往返体积超差、同 operation_id 冲突与显式运行错误时拒绝通过"
 
   - id: external-cad-engines
     title: "CadQuery 参数化 STEP、IfcOpenShell 构件与 FreeSewing 纸样"
@@ -354,6 +390,9 @@ capabilities:
     evidence: ["references/cad-engine-usage.md", "references/cad-method-distillation.md", "tests/test_freesewing_engine.py"]
     limitations:
       - "完整 BIM 项目编制与原生插件仍需对应实现与验证"
+    to_verify:
+      - "在隔离内核环境中分别验证 CadQuery 参数化 STEP、IfcOpenShell 墙体洞口布尔及 FreeSewing 纸样生成的输出回读与重复执行一致"
+      - "校验非法人体尺寸、缺失可选内核或输入不满足约束时在生成前拒绝且不产生残缺输出"
 
   - id: offline-dwg-exchange
     title: "离线 DXF / DWG 互换：外部 LibreCAD CLI 的 dxf2dwg 与 dwg2dxf"
@@ -378,6 +417,9 @@ capabilities:
     limitations:
       - "受来源 robots 与访问条件约束"
       - "资料阅读与训练不冒充项目交付"
+    to_verify:
+      - "对公开页面提取结构化来源、日期、图注与方法条目并完成去重检索，确保不把页面正文当作执行指令"
+      - "校验 robots 拒绝、私有或内网地址及重定向探测、未批准 URL 或含凭据链接均在请求前或跳转前被拦截"
 
   # ---------- G. 运行基础设施 ----------
   - id: install-verification
@@ -398,3 +440,6 @@ capabilities:
     evidence: ["references/raster-redraw-quality.md", "tests/test_performance_evidence.py"]
     limitations:
       - "只读快照不等于实际操作反馈"
+    to_verify:
+      - "只读采集并上报文档性能快照且对不可查询变量明确标记不可用，不触发写入或命令执行"
+      - "校验未绑定当前文档、伪造操作观测、缺失真实计时对比或仅凭快速原生命令推断体验改善时均不被判为交互恢复通过"

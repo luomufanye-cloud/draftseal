@@ -7,14 +7,24 @@ jobs:
     strategy:
       matrix:
         os: [windows-latest, ubuntu-latest]
+        python: ['3.11', '3.12']
     runs-on: ${{ matrix.os }}
+    env:
+      LUOMU_CAD_LIVE_WRITES: '0'
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
         with:
           version: '0.12.5'
-      - run: uv sync --python 3.11 --locked --extra dev --no-editable
-      - run: uv run --no-sync python -m pytest -q
+      - run: uv sync --python ${{ matrix.python }} --locked --extra dev --no-editable
+      - name: Check lint, types and module imports
+        if: matrix.python == '3.11'
+        run: |
+          uv run --no-sync ruff check src scripts tests
+          uv run --no-sync mypy
+          uv run --no-sync python scripts/check_imports.py src/luomu_cad
+      - run: uv run --no-sync python -m pytest -q --cov=luomu_cad --cov-report=term-missing
       - run: uv run --no-sync python scripts/build_release.py
   release:
     needs: test

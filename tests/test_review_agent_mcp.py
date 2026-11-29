@@ -125,6 +125,28 @@ async def test_tool_schema_exposes_finite_operations_no_executor_or_base_overrid
 
 
 @pytest.mark.asyncio
+async def test_split_review_tools_expose_operation_specific_inputs():
+    tools = {tool.name: tool for tool in await server.mcp.list_tools()}
+    prepare = tools['workbench_review_prepare'].inputSchema
+    assert set(prepare['properties']) == {'contract_path', 'packet_path', 'contract_base', 'native_evidence'}
+    assert set(prepare['required']) == {'contract_path', 'packet_path'}
+
+    start = tools['workbench_review_start'].inputSchema
+    assert set(start['properties']) == {
+        'operation_id', 'packet_path', 'output', 'timeout_seconds', 'host', 'model',
+        'project_root', 'codex_home', 'use_personal_codex_home', 'codebuddy_home',
+        'use_personal_codebuddy_home',
+    }
+    assert set(start['required']) == {'operation_id', 'packet_path', 'output'}
+    assert set(start['properties']['host']['enum']) == {'codex', 'codebuddy'}
+
+    status = tools['workbench_review_status'].inputSchema
+    assert set(status['properties']) == {'operation_id'}
+    assert status['required'] == ['operation_id']
+    assert 'workbench_delivery' in tools['workbench_review_status'].description
+
+
+@pytest.mark.asyncio
 async def test_actual_mcp_call_returns_final_gate_requirement(scoped,monkeypatch):
     monkeypatch.setattr(review_jobs,'status',lambda *a,**k:{'operation_id':'one','status':'running','accepted_for_delivery':False})
     blocks=await server.mcp.call_tool('workbench_review_agent',{'operation':'status','operation_id':'one'})
@@ -136,22 +158,27 @@ async def test_actual_mcp_call_returns_final_gate_requirement(scoped,monkeypatch
 
 
 @pytest.mark.asyncio
-async def test_mcp_prepare_start_status_real_factory_and_journal_without_model(scoped,monkeypatch):
+@pytest.mark.parametrize('split_tools', [False, True], ids=['legacy', 'split'])
+async def test_mcp_prepare_start_status_real_factory_and_journal_without_model(scoped,monkeypatch,split_tools):
     _,_,home=contract_fixture(scoped)
     config=(home/'config.toml').read_bytes();launches=[]
     def controlled_no_launch(*args):
         launches.append(args);return type('ControlledNoModelProcess',(),{'pid':123456})()
     monkeypatch.setattr(review_jobs,'_launch',controlled_no_launch)
     monkeypatch.setattr(review_jobs,'_process_state',lambda pid:{'state':'unknown','pid':pid,'reason':'controlled no-process fixture'})
-    async def call(arguments):
-        blocks=await server.mcp.call_tool('workbench_review_agent',arguments)
+    async def call(operation, arguments):
+        if split_tools:
+            blocks = await server.mcp.call_tool(f'workbench_review_{operation}', arguments)
+        else:
+            blocks = await server.mcp.call_tool('workbench_review_agent', {'operation': operation, **arguments})
         return json.loads(blocks[0].text)
-    packet=await call({'operation':'prepare','contract_path':'contract.json','packet_path':'packet.json'})
+    packet=await call('prepare', {'contract_path':'contract.json','packet_path':'packet.json'})
     assert packet['packet']['sha256']==review_jobs._hash(scoped/'packet.json')
-    request={'operation':'start','operation_id':'one','packet_path':'packet.json','output':'out',
+    request={'operation_id':'one','packet_path':'packet.json','output':'out',
              'codex_home':str(home),'use_personal_codex_home':True}
-    first=await call(request);again=await call(request)
-    queried=await call({'operation':'status','operation_id':'one'})
+    first = await call('start', request)
+    again = await call('start', request)
+    queried = await call('status', {'operation_id':'one'})
     assert first['status']==again['status']==queried['status']=='queued'
     assert len(launches)==1
     assert not queried['accepted_for_delivery'] and not queried['independent_review_ready']

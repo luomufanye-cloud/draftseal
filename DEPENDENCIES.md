@@ -33,6 +33,8 @@ CAD 论文方法与运行时来源见[技术拆解](references/cad-method-distil
 
 确切版本与传递依赖见uv.lock；包的许可证、NOTICE和版权记录保留在安装环境的distribution metadata。仓库与源码ZIP不打包上述包的源码或二进制。若以后制作包含依赖的可执行文件，需要同时提供对应通知。
 
+安装元数据为 MCP SDK 1.x 和 Scrapling 0.5.x 留出兼容版本范围。推荐从 `uv.lock` 锁定版本安装，便于复现回归结果。Windows ActiveX 继续固定 `pywin32==312`，升级该依赖时需复验活动 AutoCAD 的连接和读写。 [uv 锁定安装说明](https://docs.astral.sh/uv/concepts/projects/sync/) · [pywin32 版本策略](https://pypi.org/project/pywin32/#versioning)
+
 资料平台的项目图纸、图片、文字与厂家文档仍由各自作者或权利人持有；仅记录可追溯链接与短索引，不将其标为本项目原创。references/learned中的内容为本项目自行归纳的工作方法，保留来源与适用边界。
 
 ## 相关链接

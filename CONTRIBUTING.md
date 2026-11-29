@@ -27,6 +27,8 @@
   evidence: ["references/xxx.md", "tests/test_xxx.py"]
   limitations:
     - "必须写出做不到的部分"
+  to_verify:
+    - "记录升级为 verified 前要实际复核的输入、输出和拒绝行为"
 ```
 
 四条硬规则：
@@ -40,13 +42,16 @@
 
 ## 环境准备
 
-```powershell
-uv sync --python 3.11 --extra dev --no-editable
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe scripts\build_release.py
+```sh
+uv sync --python 3.11 --locked --extra dev --no-editable
+uv run --no-sync ruff check src scripts tests
+uv run --no-sync mypy
+uv run --no-sync python scripts/check_imports.py src/luomu_cad
+uv run --no-sync python -m pytest -q --cov=luomu_cad --cov-report=term-missing
+uv run --no-sync python scripts/build_release.py
 ```
 
-三条都必须通过再提 PR。`build_release.py` 不只是打包，它还会做私有数据扫描和 Markdown 本地链接检查。
+本地可选 Python 3.11 或 3.12。CI 在 Windows 和 Ubuntu 上覆盖这两个版本。Ruff 检查未定义名称和指定的语法问题，mypy 检查模块导入脚本和文件存储模块。覆盖率报告汇总 `src/luomu_cad`，包含测试子进程对这些源码的执行。`build_release.py` 会做私有数据扫描和 Markdown 本地链接检查。
 
 ## 提交前自查
 
@@ -60,13 +65,13 @@ uv sync --python 3.11 --extra dev --no-editable
 ## 1.0.0 的验证方法
 
 - 多窗口改动要记录每条 MCP 会话的实例 PID、HWND、图纸 token 和任务归属。通过各自的写入句柄使用 `cad_native_entity_data` 比对原生坐标，并实际发送一次跨实例 token 请求检查拒绝结果。记录并发时间时注明采集点。见[发布验证](references/release-validation-1.0.md#活动-autocad)。
-- 原地改图的变更要覆盖连续修订、同一操作重试、旧版本冲突和替换中途失败。对比原文件与关联清单的 SHA-256，并验证恢复后的读取和继续修改。涉及 PDF 或另存时，分别测试默认调用和明确请求。相关用例见[开口改图](https://github.com/luomufanye-cloud/luomu-cad/blob/v1.0.0/tests/test_drawing.py)与[图册修订](https://github.com/luomufanye-cloud/luomu-cad/blob/v1.0.0/tests/test_shared_project.py)。
-- 新版本应在同一提交对齐 Python、包元数据、锁文件、能力清单和首页。按发布工作流验证通用源码包的解压安装、stdio MCP 和 DXF 回读，再确认 GitHub 发布标签指向已合并提交。见[发布工作流](https://github.com/luomufanye-cloud/luomu-cad/actions/workflows/checks.yml)。
+- 原地改图的变更要覆盖连续修订、同一操作重试、旧版本冲突和替换中途失败。对比原文件与关联清单的 SHA-256，并验证恢复后的读取和继续修改。涉及 PDF 或另存时，分别测试默认调用和明确请求。相关用例见[开口改图](https://github.com/luomufanye-cloud/draftseal/blob/v1.0.0/tests/test_drawing.py)与[图册修订](https://github.com/luomufanye-cloud/draftseal/blob/v1.0.0/tests/test_shared_project.py)。
+- 新版本应在同一提交对齐 Python、包元数据、锁文件、能力清单和首页。按发布工作流验证通用源码包的解压安装、stdio MCP 和 DXF 回读，再确认 GitHub 发布标签指向已合并提交。见[发布工作流](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml)。
 
 ## 本版贡献
 
-- Claude Code 完成 Windows 登录环境修复和原地修订、显式文件输出的初版实现。见[启动修复](https://github.com/luomufanye-cloud/luomu-cad/pull/11)与[文件行为变更](https://github.com/luomufanye-cloud/luomu-cad/pull/12)。
-- Codex 实现独立 AutoCAD 实例协调，补齐原地修订的中断恢复和独立尺寸检查，完成原生回读及发布验收。见[1.0.0 集成](https://github.com/luomufanye-cloud/luomu-cad/pull/9)。
+- Claude Code 完成 Windows 登录环境修复和原地修订、显式文件输出的初版实现。见[启动修复](https://github.com/luomufanye-cloud/draftseal/pull/11)与[文件行为变更](https://github.com/luomufanye-cloud/draftseal/pull/12)。
+- Codex 实现独立 AutoCAD 实例协调，补齐原地修订的中断恢复和独立尺寸检查，完成原生回读及发布验收。见[1.0.0 集成](https://github.com/luomufanye-cloud/draftseal/pull/9)。
 
 ## 发布包边界
 
@@ -88,7 +93,7 @@ uv sync --python 3.11 --extra dev --no-editable
 
 ## 讨论与提问
 
-- 安装失败、出图不对、能力咨询 → 用对应的 [issue 模板](https://github.com/luomufanye-cloud/luomu-cad/issues/new/choose)
+- 安装失败、出图不对、能力咨询 → 用对应的 [issue 模板](https://github.com/luomufanye-cloud/draftseal/issues/new/choose)
 - 想加新行业图种或新专业 → 先开 issue 说明**规范依据来源**，不要直接提交标准条文全文（第三方资料没有再分发权）
 - 不确定某个改动是否符合项目边界 → 先开 issue 问，比写完被退回省事
 

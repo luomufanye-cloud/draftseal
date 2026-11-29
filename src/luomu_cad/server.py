@@ -419,6 +419,66 @@ async def workbench_review_agent(operation:Literal['prepare','start','status'],o
 
 
 @mcp.tool()
+async def workbench_review_prepare(
+    contract_path: str,
+    packet_path: str,
+    contract_base: str | None = None,
+    native_evidence: dict | None = None,
+) -> dict:
+    """Create a new evidence packet from the original customer contract and artifacts.
+
+    Paths are relative to the server root unless given as absolute paths within it.
+    contract_base resolves paths inside the contract and defaults to the server root.
+    native_evidence may bind actual DWG snapshots.
+    """
+    return await workbench_review_agent(
+        'prepare', contract_path=contract_path, packet_path=packet_path,
+        contract_base=contract_base, native_evidence=native_evidence,
+    )
+
+
+@mcp.tool()
+async def workbench_review_start(
+    operation_id: str,
+    packet_path: str,
+    output: str,
+    timeout_seconds: float = 600,
+    host: Literal['codex', 'codebuddy'] = 'codex',
+    model: str | None = None,
+    project_root: str | None = None,
+    codex_home: str | None = None,
+    use_personal_codex_home: bool = False,
+    codebuddy_home: str | None = None,
+    use_personal_codebuddy_home: bool = False,
+) -> dict:
+    """Start an independent reviewer for a prepared packet and a new output path.
+
+    For Codex, opt in with use_personal_codex_home and provide an absolute codex_home
+    or use the server's explicit CODEX_HOME. For CodeBuddy, opt in with
+    use_personal_codebuddy_home, provide an absolute codebuddy_home (or use the
+    server's explicit CODEBUDDY_CONFIG_DIR), and provide the current main model ID.
+    Use the same operation_id to poll workbench_review_status or retry a request.
+    """
+    return await workbench_review_agent(
+        'start', operation_id=operation_id, packet_path=packet_path, output=output,
+        codex_home=codex_home, project_root=project_root, timeout_seconds=timeout_seconds,
+        use_personal_codex_home=use_personal_codex_home, host=host,
+        codebuddy_home=codebuddy_home, model=model,
+        use_personal_codebuddy_home=use_personal_codebuddy_home,
+    )
+
+
+@mcp.tool()
+async def workbench_review_status(operation_id: str) -> dict:
+    """Read the stored state for an existing review operation.
+
+    When the independent report is ready, use workbench_delivery with the original
+    contract and the report for final acceptance.
+    """
+    return await workbench_review_agent('status', operation_id=operation_id)
+
+
+@mcp.tool()
 async def workbench_delivery(operation:str='template',industry_ids:list[str]|None=None,
                               requirements:list[dict]|None=None,contract:dict|None=None,
                               base:str|None=None,document_token:str|None=None) -> dict:

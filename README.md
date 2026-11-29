@@ -1,11 +1,19 @@
-# Luomu CAD
+**中文 | [English](README.en.md)**
 
-**让 AI 画图，并且不许它自己说合格。**
+# DraftSeal
 
-[![checks](https://github.com/luomufanye-cloud/luomu-cad/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/luomu-cad/actions/workflows/checks.yml)
+**面向 AI Agent 的 CAD 制图工具，支持离线 DXF 出图、几何质检和独立交付审查。**
+
+DraftSeal 原名 Luomu CAD。现有 1.0.0 发行版已迁移至 `luomufanye-cloud/draftseal`，可通过以下命令安装（原 `npx github:luomufanye-cloud/luomu-cad` 命令仅作迁移兼容保留）。[安装与自检](#快速开始) · [AI 文档入口](llms.txt)
+
+```sh
+npx github:luomufanye-cloud/draftseal --target claude
+```
+
+[![checks](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](pyproject.toml)
-[![Release](https://github.com/luomufanye-cloud/luomu-cad/releases)](https://github.com/luomufanye-cloud/luomu-cad/releases)
+[发行版](https://github.com/luomufanye-cloud/draftseal/releases)
 [![MCP](https://img.shields.io/badge/MCP-stdio--server-blue)](references/usage.md)
 
 面向 **Claude Code、Codex、OpenCode、Cursor、CodeBuddy、Gemini CLI** 等 Agent 宿主的通用工程制图 Skill 与本地 stdio MCP 工具集：把 **离线 DXF 出图、矢量 PDF 逆向提取、本机 AutoCAD 多窗口并行读写、三维参数化内核（CadQuery / IfcOpenShell / FreeSewing）与几何实测质检** 装进同一个通用包。
@@ -32,7 +40,7 @@
 
 ## 能做什么
 
-Luomu CAD 提供 CAD 方法组合、语义结构独立评测与 CadQuery / IfcOpenShell / FreeSewing 原装内核入口。参见[技术组合](references/cad-method-distillation.md)和[运行方式](references/cad-engine-usage.md)。
+DraftSeal 提供 CAD 方法组合、语义结构独立评测与 CadQuery / IfcOpenShell / FreeSewing 原装内核入口。[技术组合](references/cad-method-distillation.md) · [运行方式](references/cad-engine-usage.md)
 
 | 你需要 | 入口 |
 | --- | --- |
@@ -284,17 +292,17 @@ Luomu CAD 提供 CAD 方法组合、语义结构独立评测与 CadQuery / IfcOp
 
 ## 快速开始
 
-1. [下载 Luomu CAD 1.0.0 通用包](https://github.com/luomufanye-cloud/luomu-cad/releases/download/v1.0.0/luomu-cad-1.0.0-source.zip)，解压为 `luomu-cad` 目录，让 `SKILL.md` 位于该目录根部。
+1. 下载通用源码包，解压到 `luomu-cad` 技能目录，让 `SKILL.md` 位于该目录根部。[下载 1.0.0 通用包](https://github.com/luomufanye-cloud/draftseal/releases/download/v1.0.0/luomu-cad-1.0.0-source.zip)
 2. 宿主能读取 Agent Skills 时，把完整目录放进它的技能目录。支持本地 stdio MCP 时，可直接注册随包工具。能执行命令的 Agent 也可通过命令行完成离线任务。见[多宿主接入](references/usage.md#按宿主能力接入)。
 3. 需要执行工具时，先做[安装自检](#一条命令验收安装)。在宿主注册 MCP 时，再按它的格式填写 `runtime/mcp-config.json` 中的 `command`、`args` 和 `env`。
 
 有 Node.js 18+ 与 Git 时，也可以使用安装器。以下命令以 Claude Code 为例。
 
 ```powershell
-npx github:luomufanye-cloud/luomu-cad --target claude
+npx github:luomufanye-cloud/draftseal --target claude
 ```
 
-`--target` 可选 `claude` / `codex` / `cursor` / `codebuddy` / `agents`，多个用逗号隔开，`all` 为全部。不写则只装进**已经存在**的技能目录。加 `--dry-run` 可以只看计划、不写文件；目标目录已存在但不是本仓库的检出时，安装器会拒绝并退出，**不会删除或覆盖任何东西**。
+`--target` 可选 `claude` / `codex` / `cursor` / `codebuddy` / `agents`，多个用逗号隔开，`all` 为全部。默认只安装到已有 Skills 目录的宿主。用 `--dry-run` 预览安装计划。安装器会检查目标目录的仓库归属。已有 `luomu-cad` 安装在原目录更新，旧命令 `npx github:luomufanye-cloud/luomu-cad` 仍可使用。
 
 > **能力状态以 [capabilities.yaml](capabilities.yaml) 为唯一真源。** 每项能力的 `verified` / `pilot` / `blocked` 等级、依赖条件、限制与验证证据路径都写在里面；文档描述与它冲突时以它为准。给 Agent 派活之前先查这一份，比读 60 篇散文快得多。
 
@@ -418,7 +426,7 @@ PDF提取使用明确的两方向校准和实际字体映射；扫描图缺失�
 
 ## 安装支持与故障排查
 
-支持入口：[提交安装或使用问题](https://github.com/luomufanye-cloud/luomu-cad/issues/new)。先运行-Action verify并保留实际错误；自检失败时会返回非零退出码，不能只看到依赖安装完成就认定Skill可用。
+支持入口：[提交安装或使用问题](https://github.com/luomufanye-cloud/draftseal/issues/new)。先运行-Action verify并保留实际错误；自检失败时会返回非零退出码，不能只看到依赖安装完成就认定Skill可用。
 
 | 现象 | 检查方法 |
 | --- | --- |
@@ -449,7 +457,7 @@ PDF提取使用明确的两方向校准和实际字体映射；扫描图缺失�
 | 生成的MCP配置 | 已从安装目录之外的工作目录实际启动服务、列出工具并核对当前目录和默认只读设置；不是各Agent界面注册验收 |
 | 软件回归与发布包 | 安装回归覆盖正常结果、产物变动、跨目录借用、错误环境根目录、错误DXF单位和损坏PNG；scripts/release_smoke.py对实际源码ZIP执行独立环境全量测试与安装验收 |
 | 尚未逐一验证 | 完全无Python/包缓存的所有网络环境、各个Agent宿主的Skill自动发现和界面注册、其他电脑/各版本AutoCAD的实机读写 |
-| GitHub在线CI | 已配置 Windows 与 Linux 的依赖安装、软件回归和源码打包检查；每次运行结果见 [GitHub Actions](https://github.com/luomufanye-cloud/luomu-cad/actions/workflows/checks.yml) |
+| GitHub在线CI | Windows 和 Ubuntu 上的 Python 3.11/3.12 安装、离线回归、覆盖率和源码打包检查。[GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml) |
 
 这些证据支持“满足条件后可运行离线功能”，不支持“任意Agent下载后零配置完成全部CAD操作”。原始验证日志与生成产物保留在维护者的私有runtime目录，不随公开仓库分发。
 
@@ -475,4 +483,4 @@ Luomu CAD 构件库提供墙体切洞和二维组件生成函数，按源图选�
 
 ## 相关链接
 
-[Skill入口](SKILL.md) · [MCP与使用范围](references/usage.md) · [资料研究](references/drawing-research.md) · [依赖](DEPENDENCIES.md) · [许可证](LICENSE) · [更新记录](CHANGELOG.md)
+[English](README.en.md) · [Skill入口](SKILL.md) · [示例目录](examples/README.md) · [参考文档总索引](references/INDEX.md) · [MCP与使用范围](references/usage.md) · [资料研究](references/drawing-research.md) · [依赖](DEPENDENCIES.md) · [许可证](LICENSE) · [更新记录](CHANGELOG.md)

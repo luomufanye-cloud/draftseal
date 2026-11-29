@@ -1,20 +1,28 @@
 [project]
 name = "luomu-cad"
 version = "1.0.0"
-description = "CAD drawing automation, measured DXF checks and source-linked reference research"
+description = "DraftSeal is a CAD and DXF toolkit for AI agents with offline drawing, geometry QA, and independent review via MCP."
 requires-python = ">=3.11,<3.13"
 license = "MIT"
 authors = [{name = "luomufanye-cloud"}]
 dependencies = [
-  "mcp==1.30.0", "ezdxf>=1.4,<2", "shapely>=2.1,<3", "ortools>=9.14,<10",
-  "matplotlib>=3.10,<4", "fonttools>=4.60,<5", "Pillow>=11,<13", "pypdfium2>=5,<6", "pypdf>=6,<7", "scrapling==0.5", "httpx>=0.28,<1", "protego>=0.6,<1",
+  "mcp>=1.30.0,<2", "ezdxf>=1.4,<2", "shapely>=2.1,<3", "ortools>=9.14,<10",
+  "matplotlib>=3.10,<4", "fonttools>=4.60,<5", "Pillow>=11,<13", "pypdfium2>=5,<6", "pypdf>=6,<7", "scrapling>=0.5,<0.6", "httpx>=0.28,<1", "protego>=0.6,<1",
+  # pywin32 releases can change COM interfaces. Update after native Windows validation.
   "pywin32==312; sys_platform == 'win32'",
 ]
 [project.optional-dependencies]
-dev = ["pytest>=8,<10", "pytest-asyncio>=1,<2"]
+dev = [
+  "pytest>=8,<10", "pytest-asyncio>=1,<2", "pytest-cov>=7,<8",
+  "ruff>=0.15,<1", "mypy>=1.19,<2",
+]
 vision = ["rapidocr==3.9.2", "onnxruntime==1.24.4", "qwen-agent==0.0.34", "soundfile==0.14.0"]
 [project.scripts]
+draftseal = "luomu_cad.cli:main"
 luomu-cad = "luomu_cad.cli:main"
+[project.urls]
+Homepage = "https://github.com/luomufanye-cloud/draftseal"
+Documentation = "https://github.com/luomufanye-cloud/draftseal/blob/main/references/INDEX.md"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
@@ -25,3 +33,21 @@ pythonpath = ["src"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["F63", "F7", "F82"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["scripts/check_imports.py", "src/luomu_cad/storage.py"]
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[tool.coverage.run]
+patch = ["subprocess"]
+
+[tool.coverage.report]
+include = ["src/luomu_cad/*"]

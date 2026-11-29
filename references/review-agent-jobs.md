@@ -23,7 +23,7 @@ state = review_jobs.status(operation_id, base=ROOT)
 
 `codex_home` 必须是调用者已经明确指定的现有目录，或可信服务器进程显式设置的 `CODEX_HOME`。没有该输入就报错；不可猜其他账号目录、模型、provider 或认证路径。该接口不修改认证、权限、trust 或全局配置。`project_root` 默认使用 packet 的所在目录，显式指定时也必须位于固定 ROOT 内。
 
-main MCP 的 `workbench_review_agent` 提供 prepare/start/status 三种操作，直接传递结构化参数，不构造 shell，不允许 packet 指定 worker、executor、command、环境变量或 base。start 要求 `use_personal_codex_home=true` 显式授权使用所选账号已经配置的模型，status 只需要已有 operation_id，不启动模型。`scripts/review_job_worker.py` 必须随安装包携带；它同时支持 `ROOT/src/luomu_cad` 源码布局和 `ROOT/luomu_cad` 扁平安装布局。缺少固定 worker 时 fail closed。
+主 MCP 通过 `workbench_review_prepare` 准备证据包，通过 `workbench_review_start` 启动作业，再用 `workbench_review_status` 和同一 `operation_id` 查询状态。已有调用仍可用 `workbench_review_agent` 的 prepare/start/status 操作。入口共用原有的结构化参数校验和作业记录，执行配置由服务器控制。使用 Codex 启动作业时，须通过 `use_personal_codex_home=true` 显式授权使用所选账号已配置的模型。`scripts/review_job_worker.py` 必须随安装包携带，支持 `ROOT/src/luomu_cad` 和 `ROOT/luomu_cad` 两种布局。缺少固定 worker 时会拒绝启动。
 
 prepare 的 `contract_base` 表示**合同内部原件路径的解析基准**，与最终 `workbench_delivery.base` 含义相同，默认固定 ROOT；它必须在 ROOT 内，并非扩大授权根目录。薄包装将其传给 Python factory 的 `source_base` 参数。直接调用 Python factory 时，未给 source_base 则保留合同所在目录的旧默认行为。packet 仍须位于能够包含全部原件的 ROOT 内目录，源路径只重基记录，不复制或重写原件。
 

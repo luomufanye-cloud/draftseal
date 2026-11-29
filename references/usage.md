@@ -6,11 +6,11 @@
 
 ## 按宿主能力接入
 
-从[公开发布页](https://github.com/luomufanye-cloud/luomu-cad/releases/latest)下载通用源码包，解压为 `luomu-cad` 目录。按宿主允许的能力使用下列入口，可同时配置 Skill 和 MCP。
+从公开发布页下载通用源码包，解压到 `luomu-cad` 技能目录，让目录名与根部 `SKILL.md` 的 `name` 一致。按宿主能力配置 Skill 或 MCP，也可同时使用。[公开发布页](https://github.com/luomufanye-cloud/draftseal/releases/latest)
 
 | 宿主具备的能力 | 接入方式 |
 | --- | --- |
-| 发现 Agent Skills | 将完整 `luomu-cad` 目录放到宿主支持的项目级或用户级技能目录。刷新后应能读取 `luomu-cad/SKILL.md` 和随附资源。[Agent Skills 规范](https://agentskills.io/specification) |
+| 发现 Agent Skills | 将完整的 `luomu-cad` 目录放到宿主支持的项目级或用户级技能目录。刷新后应能读取 `SKILL.md` 和随附资源。[Agent Skills 规范](https://agentskills.io/specification) |
 | 启动本地 stdio MCP 服务 | 自检后按宿主格式填写生成的 `command`、`args` 和 `env`。服务启动后调用 `workbench_status` 确认版本与输出目录。[MCP 传输规范](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#stdio) |
 | 运行终端命令和子进程 | 使用 `scripts/entry.py` 访问同一套离线工具。见[命令行示例](#命令行接入)。 |
 | 读取本地或上传资料 | 读取 `SKILL.md` 和需要的 `references`。执行绘图须由具备上述工具条件的环境完成。 |

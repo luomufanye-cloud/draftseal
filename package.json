@@ -1,9 +1,9 @@
 {
   "name": "luomu-cad",
   "version": "1.0.0",
-  "description": "CAD drawing automation skill and MCP toolkit: offline DXF, measured geometry checks, independent delivery review.",
+  "description": "DraftSeal is a CAD and DXF toolkit for AI agents with offline drawing, geometry QA, and independent review via MCP.",
   "type": "module",
-  "bin": { "luomu-cad": "install.mjs" },
+  "bin": { "draftseal": "install.mjs", "luomu-cad": "install.mjs" },
   "engines": {
     "node": ">=18"
   },
@@ -14,7 +14,9 @@
     "install.mjs",
     "capabilities.yaml",
     "SKILL.md",
-    "README.md"
+    "README.md",
+    "README.en.md",
+    "llms.txt"
   ],
   "keywords": [
     "cad",
@@ -30,8 +32,8 @@
   "author": "luomufanye-cloud",
   "repository": {
     "type": "git",
-    "url": "https://github.com/luomufanye-cloud/luomu-cad.git"
+    "url": "https://github.com/luomufanye-cloud/draftseal.git"
   },
-  "homepage": "https://github.com/luomufanye-cloud/luomu-cad",
+  "homepage": "https://github.com/luomufanye-cloud/draftseal",
   "private": false
 }

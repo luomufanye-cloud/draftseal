@@ -1,0 +1,24 @@
+{
+  "luomu_cad": "1.0.0",
+  "platform": "Windows",
+  "architecture": "win-amd64",
+  "python": "3.11.16",
+  "repeats": 5,
+  "cases": [
+    {
+      "fixture": "two-room.json",
+      "sha256": "32b4e5ea1d915e8e709cb77ae417e5b467ee2b5b2cbd80d27c2a36851f2a9c56",
+      "entities": 40,
+      "median_ms": {
+        "describe": 2.16,
+        "generate": 328.22,
+        "audit": 21.98
+      },
+      "samples_ms": {
+        "describe": [2.58, 2.16, 2.26, 2.07, 1.77],
+        "generate": [481.45, 369.27, 328.22, 313.8, 311.57],
+        "audit": [22.26, 20.94, 19.01, 111.49, 21.98]
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# DraftSeal
+
+> DraftSeal is an open-source CAD Skill and local stdio MCP server for AI agents. It generates DXF drawings offline, checks saved geometry, and supports independent review against original customer requirements.
+
+DraftSeal was previously known as Luomu CAD. The current release and installer are published under `luomufanye-cloud/draftseal` (migrated from `luomufanye-cloud/luomu-cad`, retained only for migration compatibility). Install it for Claude Code with `npx github:luomufanye-cloud/draftseal --target claude`. See the installation guide for other hosts and the offline self-check.
+
+Offline DXF generation and vector PDF intake run without AutoCAD. Native DWG reads and writes require a running licensed AutoCAD on Windows, a local MCP connection, and authorization for the requested operation. Capability maturity and evidence are recorded in the capability registry. Run the delivery check with the original contract, the saved drawing, and the independent review evidence.
+
+## Start here
+
+- [English overview and installation](README.en.md)
+- [Chinese overview and installation](README.md)
+- [Released packages](https://github.com/luomufanye-cloud/draftseal/releases)
+- [Skill instructions](SKILL.md)
+- [MCP and CLI documentation](references/usage.md)
+
+## Features and evidence
+
+- [Capability registry](capabilities.yaml)
+- [Sample inputs and commands](examples/README.md)
+- [Offline DXF plan example](examples/two-room.json)
+- [Customer requirements and independent delivery review](references/customer-delivery.md)
+- [AutoCAD task coordination](references/cad-task-coordination.md)
+- [Release validation for 1.0.0](references/release-validation-1.0.md)
+
+## Optional
+
+- [Documentation index](references/INDEX.md)
+- [Offline performance measurements](references/offline-benchmark.md)
+- [License](LICENSE)

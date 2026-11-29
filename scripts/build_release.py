@@ -9,7 +9,11 @@ from datetime import date
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-TOP={"README.md","THIRD_PARTY_NOTICES.md","SKILL.md","CHANGELOG.md","LICENSE","DEPENDENCIES.md","CONTRIBUTING.md","SECURITY.md","capabilities.yaml","package.json","install.mjs","pyproject.toml","uv.lock",".gitignore"}
+TOP = {
+    "README.md", "README.en.md", "llms.txt", "THIRD_PARTY_NOTICES.md", "SKILL.md", "CHANGELOG.md",
+    "LICENSE", "DEPENDENCIES.md", "CONTRIBUTING.md", "SECURITY.md", "capabilities.yaml",
+    "package.json", "install.mjs", "pyproject.toml", "uv.lock", ".gitignore",
+}
 FOLDERS={"src","scripts","tests","examples","references","agents",".codex",".claude",".codebuddy",".github"}
 SUFFIXES={".py",".ps1",".mjs",".md",".json",".yaml",".yml",".toml"}
 # Only the generated, original learning samples; personal CAD files stay out of releases.
@@ -43,7 +47,7 @@ def validate(paths):
         if re.search(r"(?:gh[pousr]_[A-Za-z0-9]{25,}|sk-[A-Za-z0-9]{25,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"+"-----)",text):blocked.append(str(path))
         if re.search(r"(?:[A-Z]:[/\\](?:Users|ai工作台)|AppData[/\\]|codex"+"-clipboard)",text,re.I):blocked.append(str(path))
         if "vendor" in path.relative_to(ROOT).parts:blocked.append(str(path))
-        if path.suffix==".md":
+        if path.suffix == ".md" or path.name == "llms.txt":
             for target in re.findall(r"\]\(([^)]+)\)",text):
                 if "://" not in target and not target.startswith("#") and not (path.parent/target.split('#')[0]).exists():
                     raise ValueError(f"Broken local reference: {path.name}: {target}")

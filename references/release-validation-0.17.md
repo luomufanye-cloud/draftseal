@@ -53,4 +53,4 @@
 
 填充与尺寸前缀只是写入能力。剖面线方向与间距、尺寸摆放、视图比例都要按任务原图和标准另行确定。原图本身不按比例时，"按标注定尺"和"按原图比例描绘"是两种不同交付，开画前须与用户确认。行业索引和示例图纸是路由与教学资料，不代表已读全部标准正文，也不代表工程验收。
 
-相关链接：[更新记录](../CHANGELOG.md)、[执行工具](execution-tools.md)、[使用说明](usage.md)、[GitHub Actions](https://github.com/luomufanye-cloud/luomu-cad/actions/workflows/checks.yml)、[0.16 验证记录](release-validation-0.16.md)。
+相关链接：[更新记录](../CHANGELOG.md)、[执行工具](execution-tools.md)、[使用说明](usage.md)、[GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml)、[0.16 验证记录](release-validation-0.16.md)。

@@ -74,6 +74,6 @@ jobs:
           fi
           gh release create "v$VERSION" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Luomu CAD $VERSION" --latest \
+            --title "DraftSeal $VERSION" --latest \
             --notes-file "$NOTES" \
-            "dist/luomu-cad-$VERSION-source.zip"
+            "dist/draftseal-$VERSION-source.zip"

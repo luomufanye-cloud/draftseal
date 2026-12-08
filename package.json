@@ -1,5 +1,5 @@
 {
-  "name": "luomu-cad",
+  "name": "draftseal",
   "version": "1.0.0",
   "description": "DraftSeal is a CAD and DXF toolkit for AI agents with offline drawing, geometry QA, and independent review via MCP.",
   "type": "module",

@@ -35,4 +35,4 @@ python -m pytest tests/test_professional.py tests/test_standards_basis.py -q
 
 ## 相关链接
 
-[专业工作流](professional-cad.md) · [标准依据](standards-foundation.md) · [可复现测试源码](https://github.com/luomufanye-cloud/luomu-cad/blob/main/tests/test_professional.py)
+[专业工作流](professional-cad.md) · [标准依据](standards-foundation.md) · [可复现测试源码](https://github.com/luomufanye-cloud/draftseal/blob/main/tests/test_professional.py)

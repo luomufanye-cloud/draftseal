@@ -43,6 +43,6 @@ uv run --extra vision --extra dev python -m pytest tests/test_upstream_vision.py
 
 ## 相关链接
 
-- [集成测试源码](https://github.com/luomufanye-cloud/luomu-cad/blob/main/tests/test_upstream_vision.py)
+- [集成测试源码](https://github.com/luomufanye-cloud/draftseal/blob/main/tests/test_upstream_vision.py)
 - [组合使用规则](image-reading.md)
 - [固定来源记录](vision-upstream-sources.md)

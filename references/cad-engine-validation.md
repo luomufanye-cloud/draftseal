@@ -30,7 +30,7 @@
 
 源代码与 D 盘运行包通过对应文件哈希校验。CAD Code 技能重载后仍使用 gpt-6.1-sol/high。此次未提交新的宿主模型测试对话。
 
-测试代码见 [结构评测回归](https://github.com/luomufanye-cloud/luomu-cad/blob/main/tests/test_scene_benchmark.py) 与 [实际内核回归](https://github.com/luomufanye-cloud/luomu-cad/blob/main/tests/test_cad_engines.py)。
+测试代码见 [结构评测回归](https://github.com/luomufanye-cloud/draftseal/blob/main/tests/test_scene_benchmark.py) 与 [实际内核回归](https://github.com/luomufanye-cloud/draftseal/blob/main/tests/test_cad_engines.py)。
 
 ## 相关链接
 

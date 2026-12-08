@@ -33,7 +33,7 @@
 
 ## 离线与安装
 
-- 回归覆盖旧版带 PDF 的图册、默认只输出 DXF、明确请求时输出 PDF、连续修订与过期版本拒绝、暂存独立尺寸不通过、替换失败回滚及中断后恢复重试。适用用例见[开口改图测试](https://github.com/luomufanye-cloud/luomu-cad/blob/v1.0.0/tests/test_drawing.py)和[图册测试](https://github.com/luomufanye-cloud/luomu-cad/blob/v1.0.0/tests/test_shared_project.py)。
+- 回归覆盖旧版带 PDF 的图册、默认只输出 DXF、明确请求时输出 PDF、连续修订与过期版本拒绝、暂存独立尺寸不通过、替换失败回滚及中断后恢复重试。适用用例见[开口改图测试](https://github.com/luomufanye-cloud/draftseal/blob/v1.0.0/tests/test_drawing.py)和[图册测试](https://github.com/luomufanye-cloud/draftseal/blob/v1.0.0/tests/test_shared_project.py)。
 - 通用源码包经过 Windows 和 Ubuntu 软件检查、解压安装和 DXF 回读检查。客户图纸的工程及交付验收仍按各任务的原始要求进行。
 
 ## 相关链接
@@ -44,5 +44,5 @@
 - [贡献与验证方法](../CONTRIBUTING.md)
 - [能力清单](../capabilities.yaml)
 - [更新记录](../CHANGELOG.md)
-- [GitHub Actions](https://github.com/luomufanye-cloud/luomu-cad/actions/workflows/checks.yml)
+- [GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml)
 - [AutoCAD ActiveX 应用连接](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-ActiveX/files/GUID-73EC319D-9D7D-43FF-91B7-78CF36284028.htm)

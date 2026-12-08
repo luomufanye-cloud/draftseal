@@ -1,4 +1,4 @@
-**中文 | [English](README.en.md)**
+**中文 | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Español](README.es.md)**
 
 # DraftSeal
 

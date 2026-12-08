@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 TOP = {
-    "README.md", "README.en.md", "llms.txt", "THIRD_PARTY_NOTICES.md", "SKILL.md", "CHANGELOG.md",
+    "README.md", "README.en.md", "README.ja.md", "README.ko.md", "README.fr.md", "README.de.md", "README.es.md", "llms.txt", "THIRD_PARTY_NOTICES.md", "SKILL.md", "CHANGELOG.md",
     "LICENSE", "DEPENDENCIES.md", "CONTRIBUTING.md", "SECURITY.md", "capabilities.yaml",
     "package.json", "install.mjs", "pyproject.toml", "uv.lock", ".gitignore",
 }

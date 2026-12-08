@@ -1,30 +1,46 @@
-**[中文](README.md) | English**
+**[中文](README.md) | English | [日本語](README.ja.md) | [한국어](README.ko.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Español](README.es.md)**
 
 # DraftSeal
 
-**An open-source Agent Skill and MCP toolkit for CAD drafting, revision, and delivery review.**
-
-DraftSeal brings reference redraws, scoped edits, geometry verification, and independent review into one CAD workflow. Work with native DWGs in desktop AutoCAD over MCP, or generate, revise, and inspect editable DXFs offline.
-
-[Install and try it](#quick-start) · [Verification records](#verification-you-can-reproduce) · [Editable drawings](README.md#原创行业参考图展示6-张) · [Delivery review](references/customer-delivery.md) · [QQ group **1106423166**](#community-and-feedback)
+**Let AI draft construction drawings inside the AutoCAD you already have open, with an independent review before delivery.**
 
 [![GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Release](https://img.shields.io/github/v/release/luomufanye-cloud/draftseal)](https://github.com/luomufanye-cloud/draftseal/releases/latest)
+
+<!-- TODO(demo): add a 30-second live AutoCAD capture (agent draws in an open DWG -> read-back -> independent review) as docs/assets/demo.gif, then uncomment the next line
+<p align="center"><img src="docs/assets/demo.gif" alt="DraftSeal drawing and reviewing in live AutoCAD" width="880"></p>
+-->
 
 <p>
   <a href="docs/assets/learning-previews/learning-interior-bedroom.png"><img width="365" alt="CAD plan of a guest room and bathroom with openings and levels" src="docs/assets/learning-previews/learning-interior-bedroom.png"></a>
   <a href="docs/assets/learning-previews/learning-mechanical-shaft.png"><img width="365" alt="Keyed transmission shaft drawing with a section and tolerances" src="docs/assets/learning-previews/learning-mechanical-shaft.png"></a>
 </p>
 
-Editable drawings: [Guest room plan DXF](examples/learning-interior-bedroom.dxf) · [Transmission shaft DXF](examples/learning-mechanical-shaft.dxf)
+```sh
+npx github:luomufanye-cloud/draftseal --target claude   # or --target codex
+```
 
-## Core capabilities
+[Install and try it](#quick-start) · [Verification records](#verification-you-can-reproduce) · [Scope](#scope) · [Editable drawings](README.md#原创行业参考图展示6-张) · [QQ group **1106423166**](#community-and-feedback)
 
-| Workflow | What DraftSeal does |
+## Why DraftSeal
+
+| What you care about | How DraftSeal handles it |
 | --- | --- |
-| **Edit native DWGs across AutoCAD windows** | Each dedicated MCP session binds to an AutoCAD instance and uses that instance's document token. Separate instances can run in parallel. Writes within one instance queue. [Multi-window workflow](references/cad-task-coordination.md) |
-| **Revise a specific opening in an existing DXF** | Opening edits and shared drawing sets are staged and checked before the working file is updated. Opening edits compare out-of-scope entity snapshots and reject the write if any of those entities change. [Revision and drawing sets](references/shared-project-atlas.md) |
-| **Tie the review to the delivered file** | A separate reviewer uses the original brief, references, and candidate files to check dimensions, native entities, and the rendered drawing. The review is tied to the final file's SHA-256, so a later revision needs its own evidence. [Independent delivery review](references/customer-delivery.md) |
-| **Apply discipline-specific drawing checks** | The project indexes 29 industry drawing profiles, 13 discipline configurations, 98 verified standards references, and 7 additional discipline references. Each task still requires checking the applicable jurisdiction, edition, and clauses. [Industry delivery index](references/industry-delivery-index.md) |
+| **Edit the DWG that is already open** | A persistent MCP session binds to an AutoCAD instance and its document token. Separate windows run in parallel, writes within one instance queue, and a wrong document token is rejected. [Multi-window workflow](references/cad-task-coordination.md) |
+| **The AI cannot approve its own work** | An independent reviewer reads only the original brief, source drawings, and output evidence. The review is bound to the final file's SHA-256, so any later edit needs a new review. [Delivery and independent review](references/customer-delivery.md) |
+| **Architectural and interior drawings** | Room plans, floor and ceiling finish plans, wall elevations, directional sections, casework multi-views, and shared drawing sets, plus redraws from reference and scanned drawings. [Revisions and drawing sets](references/shared-project-atlas.md) |
+| **Change only what should change** | Scoped edits are checked in staging first. Entity snapshots outside the scope are compared, and any unauthorized change blocks the write-back. |
+
+## Scope
+
+| Level | Typical task | Current status |
+| :--- | :--- | :--- |
+| L1 · Basic | A single plan or part drawn to explicit dimensions | 🟢 Recommended |
+| L2 · Standard | Reference redraws, scoped component edits, casework multi-views | 🟢 Recommended |
+| L3 · Combined | Shared multi-view drawing sets, linked plans/elevations/sections across rooms | 🟡 Conditional; run in stages |
+| L4 · Complex | A full set of interdependent construction drawings | 🟠 Exploratory; no reliable delivery promised |
+| L5 · Engineering design | Designing a scheme from scratch, structural calculation, full code compliance review | 🔴 Out of scope |
+
+Levels describe task size, not a success-rate promise. The AI does not invent missing critical dimensions, and drawings used for construction or production must be reviewed by a qualified professional. See [capabilities.yaml](capabilities.yaml) for the verified level of each capability.
 
 ## Verification you can reproduce
 

@@ -23,4 +23,4 @@
 
 协作占用只协调接入同一目录的 MCP 服务，不能锁定 AutoCAD 界面，也不自动改造旧专用适配器。状态比较只比较传入记录，最终仍须实际 MCP 回读和原合同检查。未逐个实测全部模型，不把行业分类、软件测试、固定参数制图或发布成功称为全行业工程验收、图片识读准确率提升或模型权重训练。
 
-相关链接：[更新记录](../CHANGELOG.md)、[子代理安装](reviewer-installation.md)、[任务协调](cad-task-coordination.md)、[GitHub Actions](https://github.com/luomufanye-cloud/luomu-cad/actions/workflows/checks.yml)、[0.15 原生验证记录](release-validation-0.15.md)。
+相关链接：[更新记录](../CHANGELOG.md)、[子代理安装](reviewer-installation.md)、[任务协调](cad-task-coordination.md)、[GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml)、[0.15 原生验证记录](release-validation-0.15.md)。

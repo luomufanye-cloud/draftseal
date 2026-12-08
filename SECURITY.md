@@ -28,7 +28,7 @@ Luomu CAD 分两类运行方式，风险完全不同：
 
 ## 报告安全问题
 
-请用 [GitHub issue](https://github.com/luomufanye-cloud/luomu-cad/issues/new)，标题加 `[security]`，正文**先脱敏**：
+请用 [GitHub issue](https://github.com/luomufanye-cloud/draftseal/issues/new)，标题加 `[security]`，正文**先脱敏**：
 
 - 删除个人路径、客户名称、图纸内容、账号与令牌
 - 不要默认附上私人 DWG/DXF；如确需复现，先确认可以公开，或改用最小化的合成示例

@@ -10,7 +10,7 @@
 #   4. 跨版本、跨机器的表现不能沿用本文件的验证结论，换环境请重新自检。
 
 schema_version: "1.0"
-project: luomu-cad
+project: draftseal
 project_version: "1.0.0"
 updated: "2026-11-27"
 

@@ -60,10 +60,10 @@ def main():
     checks=validate(paths)
     hashes={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
     version=tomllib.loads((ROOT/"pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
-    manifest={"project":"luomu-cad","version":version,"date":date.today().isoformat(),"checks":checks,"files":hashes}
+    manifest={"project":"draftseal","version":version,"date":date.today().isoformat(),"checks":checks,"files":hashes}
     dist=ROOT/"dist"
     dist.mkdir(exist_ok=True)
-    destination=dist/f"luomu-cad-{version}-source.zip"
+    destination=dist/f"draftseal-{version}-source.zip"
     with zipfile.ZipFile(destination,"w",zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
         for path in paths:archive.write(path,path.relative_to(ROOT).as_posix())
         archive.writestr("release-manifest.json",json.dumps(manifest,ensure_ascii=False,indent=2))

@@ -110,6 +110,6 @@ Claude Code 官方支持 `.claude/agents/*.md`。本角色不指定模型或权�
 - [Codex旧文档入口，当前重定向至上述文档](https://developers.openai.com/codex/subagents)
 - [Claude Code官方子代理文档](https://code.claude.com/docs/en/sub-agents)
 - [安装实现](../src/luomu_cad/reviewer_install.py)
-- [安装测试源码](https://github.com/luomufanye-cloud/luomu-cad/blob/main/tests/test_review_agent_install.py)
+- [安装测试源码](https://github.com/luomufanye-cloud/draftseal/blob/main/tests/test_review_agent_install.py)
 - [只读证据服务](../src/luomu_cad/review_evidence_server.py)
 - [Codex原生exec事件结构](https://github.com/openai/codex/blob/main/codex-rs/exec/src/exec_events.rs)

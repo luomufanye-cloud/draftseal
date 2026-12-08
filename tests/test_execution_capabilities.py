@@ -124,8 +124,9 @@ def test_save_as_refreshes_token_and_never_overwrites(tmp_path,monkeypatch):
     from test_cad_contract import FakeApp
     app=FakeApp();doc=app.ActiveDocument
     # Native API stub checks the protocol only; these bytes are not a real DWG.
-    def save(path):
-        Path(path).write_bytes(b'AC1032'+b'protocol-fixture');doc.FullName=path;doc.Name=Path(path).name
+    def save(path,version=None):
+        assert version==12
+        Path(path).write_bytes(b'AC1015'+b'protocol-fixture');doc.FullName=path;doc.Name=Path(path).name
     doc.SaveAs=save
     cad=CAD(tmp_path/'journal',attach=lambda _:app);token=cad.connect()['document_token']
     monkeypatch.setenv('LUOMU_CAD_LIVE_WRITES','1')
@@ -133,7 +134,7 @@ def test_save_as_refreshes_token_and_never_overwrites(tmp_path,monkeypatch):
     with pytest.raises(ValueError,match='EXPLICIT_NEW_FILE_REQUEST_REQUIRED'):cad.save_as('implicit',token,str(target))
     assert not target.exists()
     result=cad.save_as('save-new',token,str(target),True)
-    assert result['document_token']!=token and result['native_format_signature']=='AC1032'
+    assert result['document_token']!=token and result['native_format_signature']=='AC1015'
     assert cad.save_as('save-new',token,str(target),True)['replayed']
     with pytest.raises(ValueError,match='exists'):cad.save_as('other',result['document_token'],str(target),True)
     target.write_bytes(b'changed')

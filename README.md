@@ -52,6 +52,12 @@ npx github:luomufanye-cloud/draftseal --target claude   # 或 --target codex
 
 DraftSeal 原名 Luomu CAD。当前正式版 **1.0.0**。[更新记录](CHANGELOG.md) · [Agent 文档](llms.txt)
 
+## 核心规则
+
+- **只改已有图纸，不新建文件。** 活动 AutoCAD 用 `cad_mutate` 修改并在原路径保存；离线图纸和图册默认原地修订。不会自动另存副本、v2 或改名文件。
+- **新文件和 PDF 只在明确要求时生成。** 用户明确说“新建/另存为/导出 PDF”时，才传 `explicit_request=true`、`new_copy=true` 或 `export_pdf=true`。
+- **保存默认 AutoCAD 2000（AC1015）。** 原地保存和另存都按 2000 格式写出，已有高版本图纸保存后也会降为 2000；保存后回读文件头校验。离线生成的 DXF 保持原版本（R2013/R2018），DWG 互换默认 `r2000`。
+
 ## 快速开始
 
 需要 Node.js 18+ 和 Git。按你用的 Agent 运行其中一条：
@@ -178,7 +184,7 @@ DraftSeal 提供 CAD 方法组合、语义结构独立评测与 CadQuery / IfcOp
 
 - **独立 AutoCAD 窗口并行**。一个 Agent 可以注册两条专用 MCP 服务，多个 Agent 也可以各自注册一条。每条服务显式启动并绑定自己的 AutoCAD 进程，按实际窗口协调写入，按配置名记录操作日志。
 - **同一个 AutoCAD 实例内的任务排队**。一个窗口里的多个图纸标签共用同一把任务锁，写入继续校对当前图纸 token。
-- **已有图纸和图册默认原地修订**。离线改图先暂存和校核，再更新当前图纸、清单与回执。上次生成的 PDF 仍保留，未随修订更新的文件会列在 `stale_files`。
+- **已有图纸和图册默认原地修订，不新建文件**。离线改图先暂存和校核，再更新当前图纸、清单与回执。上次生成的 PDF 仍保留，未随修订更新的文件会列在 `stale_files`。
 - **PDF 和新副本按明确请求生成**。图册默认出 DXF。若脚本依赖旧默认，按工具设置 `export_pdf=true`、`explicit_request=true` 或 `new_copy=true`。
 - **继承 0.17.1 的 AutoCAD 启动修复**。启动前补回宿主环境中缺失的 Windows 登录变量，修复由该缺失引起的许可代理崩溃。验证条件见[本版验证](references/release-validation-1.0.md)。
 

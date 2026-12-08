@@ -543,6 +543,14 @@ def test_logon_environment_defines_licensing_prerequisites():
     assert {'ALLUSERSPROFILE','PROGRAMDATA','COMMONPROGRAMFILES'}<=values
 
 
+def _stub_com(monkeypatch):
+    com=ModuleType('pythoncom');com.VT_ARRAY=8192;com.VT_R8=5
+    client=ModuleType('win32com.client');client.VARIANT=lambda kind,values:values
+    win=ModuleType('win32com');win.client=client
+    for name,module in [('pythoncom',com),('win32com',win),('win32com.client',client)]:
+        monkeypatch.setitem(sys.modules,name,module)
+
+
 def _spy_save(document,calls,header=None):
     real=document.SaveAs
     def spy(path,version=None):
@@ -554,6 +562,7 @@ def _spy_save(document,calls,header=None):
 
 def test_in_place_save_writes_autocad_2000_to_same_path(environment,monkeypatch):
     cad,app,original=environment
+    _stub_com(monkeypatch)
     monkeypatch.setenv('LUOMU_CAD_LIVE_WRITES','1')
     Path(original.FullName).write_bytes(b'AC1032customer')
     calls=[];_spy_save(original,calls)
@@ -566,6 +575,7 @@ def test_in_place_save_writes_autocad_2000_to_same_path(environment,monkeypatch)
 
 def test_in_place_save_rejects_non_r2000_header(environment,monkeypatch):
     cad,app,original=environment
+    _stub_com(monkeypatch)
     monkeypatch.setenv('LUOMU_CAD_LIVE_WRITES','1')
     Path(original.FullName).write_bytes(b'AC1032customer')
     calls=[];_spy_save(original,calls,header=b'AC1032')

@@ -2,64 +2,30 @@
 
 # DraftSeal
 
-Date 2026-11-28
+**Draft and revise editable CAD drawings with an AI agent. Open the saved file and verify what changed.**
 
-**DraftSeal is a CAD and DXF toolkit for AI agents. It generates drawings offline, checks saved geometry, and supports independent delivery review through MCP.**
+Read, edit, and save native DWGs in desktop AutoCAD, or build and inspect DXFs offline. Use DraftSeal for reference redraws, changes to existing drawings, and geometric checks before handoff.
 
-DraftSeal was previously known as Luomu CAD. The repository has moved to `luomufanye-cloud/draftseal` and installs with the following command (the legacy `npx github:luomufanye-cloud/luomu-cad` command is kept only for migration compatibility). [Installation and validation](#quick-start) · [Agent documentation](llms.txt)
+[Quick Start](#quick-start) · [Editable examples](README.md#原创行业参考图展示6-张) · [AutoCAD test record](references/release-validation-1.0.md) · [Delivery review](references/customer-delivery.md)
 
-```sh
-npx github:luomufanye-cloud/draftseal --target claude
-```
+[![GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Release](https://img.shields.io/github/v/release/luomufanye-cloud/draftseal)](https://github.com/luomufanye-cloud/draftseal/releases/latest)
 
-The toolkit also supports vector PDF intake, multi-window Windows AutoCAD access, and optional CAD kernels.
+<p>
+  <a href="docs/assets/learning-previews/learning-interior-bedroom.png"><img width="365" alt="CAD plan of a guest room and bathroom with openings and levels" src="docs/assets/learning-previews/learning-interior-bedroom.png"></a>
+  <a href="docs/assets/learning-previews/learning-mechanical-shaft.png"><img width="365" alt="Keyed transmission shaft drawing with a section and tolerances" src="docs/assets/learning-previews/learning-mechanical-shaft.png"></a>
+</p>
 
-[![checks](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](pyproject.toml)
-[Releases](https://github.com/luomufanye-cloud/draftseal/releases)
-[![MCP](https://img.shields.io/badge/MCP-stdio--server-blue)](references/usage.md)
+Open an editable example: [Guest room plan DXF](examples/learning-interior-bedroom.dxf) · [Transmission shaft DXF](examples/learning-mechanical-shaft.dxf)
 
-Current version: **1.0.0** · [Changelog](CHANGELOG.md) · [1.0.0 Validation](references/release-validation-1.0.md) · [Capability Registry](capabilities.yaml) · [Contributing](CONTRIBUTING.md)
+## From a drawing change to a checked handoff
 
----
+1. **Revise the designated drawing.** Give the agent the location and dimensions to change. Use the open AutoCAD drawing or an existing DXF, with an explicit request for a separate copy or PDF export.
+2. **Read the geometry from the file.** Inspect the dimensions and the native preview. For delivery review, take evidence from the saved file and bind it to the exact version reviewed.
+3. **Have a separate agent review the result.** On hosts that support independent agents, the reviewer works from the original brief, reference drawings, and final files. Findings go back to the drawing agent for correction and recheck.
 
-## Core Design Principles
+**Tested with AutoCAD 2024 on Windows.** Two MCP sessions attached to separate AutoCAD windows. The test recovered line and circle geometry and verified that a document token from the other window was rejected. [Test setup and results](references/release-validation-1.0.md#活动-autocad)
 
-- **Source of truth first**: Every capability's maturity (`verified`, `pilot`, `reference_only`, `blocked`), runtime requirements, limitations, and evidence paths live in [capabilities.yaml](capabilities.yaml). If prose conflicts with the registry, the registry wins.
-- **Protect originals by default**: Both offline DXF edits (`workbench_patch_opening`, `workbench_project`) and live AutoCAD edits (`cad_mutate`) modify in place. New copies (`new_copy=true`, `cad_save_as`) and PDF exports (`export_pdf=true`, `workbench_export_pdf`) require an explicit request.
-- **Independent review gate**: Deliverables are inspected by `luomu-cad-reviewer` against hash-locked originals and read-back geometry (`workbench_review_prepare` → `workbench_review_start` → `workbench_review_status`, with `workbench_review_agent` kept for compatibility), followed by `workbench_delivery`. Tool exit status alone never counts as delivery acceptance.
-- **Traceable industry isolation**: Covers **29 industry drawing profiles**, **13 discipline configurations**, **98 verified standard citations** (plus **7** industry-supplement standards), and **6 original A3 learning DXFs**. Standards metadata guides lookup and never replaces full-text review or engineering sign-off.
-
-## Capabilities & Entry Points
-
-| Need | MCP / Skill Entry |
-| --- | --- |
-| Room plans, finish plans, elevations, sections, multi-sheet atlas (DXF default; PDF on request) | `workbench_project` |
-| Casework plans, front elevations, and side sections with shared dimensions | `workbench_casework` |
-| Walls, openings, door swings, furniture/fixture blocks | `workbench_components` |
-| Faithful 1:1 redraw preserving text, native dimensions, and title blocks | `workbench_redraw` |
-| Vector PDF object/glyph/hatch intake for editable DXF rebuild | `workbench_pdf_inventory` |
-| Geometry audit: zero-length entities, duplicates, self-intersections, dimension overrides | `workbench_audit` |
-| Discipline routing and verified standards lookup | `workbench_industry` · `workbench_standards` |
-| 3D solids (CadQuery STEP), IFC openings, FreeSewing garment patterns | `workbench_solid` |
-| Live Windows AutoCAD read, mutate, native preview, and DWG save-as | `cad_*` |
-| Construction details and engineering study cards | `workbench_technical` |
-| Independent pre-delivery review over hash-locked originals | `workbench_review_prepare` · `workbench_review_start` · `workbench_review_status` (`workbench_review_agent` compat) |
-
-The [A3 drawing gallery](README.md#原创行业参考图展示6-张) shows six discipline-specific examples with full-size previews and editable DXF files.
-
-## Offline vs. Live AutoCAD Boundary
-
-| Workflow | Requires AutoCAD? |
-| --- | --- |
-| Offline DXF generation, geometry QA, technical study cards | No |
-| DXF source intake, block/dimension-chain inspection | No |
-| Vector PDF extraction to editable DXF | No |
-| 3D STEP / IFC / FreeSewing (with optional kernels) | No |
-| Image reading & reference redraw | No |
-| Offline DXF/DWG bridge (`workbench_dwg_bridge`, currently `blocked`) | No (requires user-installed LibreCAD CLI with `DWGSUPPORT`) |
-| Live **DWG** read/write, native preview, DWG save-as | **Yes** — Windows + running licensed AutoCAD + persistent MCP session |
+Previously named Luomu CAD. Latest stable release: **1.0.0**. [Changelog](CHANGELOG.md) · [Capability status](capabilities.yaml) · [Agent documentation](llms.txt)
 
 ## Quick Start
 
@@ -68,6 +34,8 @@ The [A3 drawing gallery](README.md#原创行业参考图展示6-张) shows six d
 Download the [DraftSeal 1.0.0 release package](https://github.com/luomufanye-cloud/draftseal/releases/download/v1.0.0/luomu-cad-1.0.0-source.zip) (existing release archive filename `luomu-cad-1.0.0-source.zip` is preserved) or use the Node.js installer (Node.js 18+ and Git):
 
 ```sh
+npx github:luomufanye-cloud/draftseal --target codex
+# Claude Code
 npx github:luomufanye-cloud/draftseal --target claude
 ```
 
@@ -105,6 +73,43 @@ uv run --no-sync python scripts/entry.py generate examples/two-room.json --job d
 ```
 
 See [examples/README.md](examples/README.md) for all 21 sample files and commands, and [references/INDEX.md](references/INDEX.md) for the full documentation map.
+
+## Capabilities & Entry Points
+
+| Need | MCP / Skill Entry |
+| --- | --- |
+| Room plans, finish plans, elevations, sections, multi-sheet atlas (DXF default; PDF on request) | `workbench_project` |
+| Casework plans, front elevations, and side sections with shared dimensions | `workbench_casework` |
+| Walls, openings, door swings, furniture/fixture blocks | `workbench_components` |
+| Faithful 1:1 redraw preserving text, native dimensions, and title blocks | `workbench_redraw` |
+| Vector PDF object/glyph/hatch intake for editable DXF rebuild | `workbench_pdf_inventory` |
+| Geometry audit: zero-length entities, duplicates, self-intersections, dimension overrides | `workbench_audit` |
+| Discipline routing and verified standards lookup | `workbench_industry` · `workbench_standards` |
+| 3D solids (CadQuery STEP), IFC openings, FreeSewing garment patterns | `workbench_solid` |
+| Live Windows AutoCAD read, mutate, native preview, and DWG save-as | `cad_*` |
+| Construction details and engineering study cards | `workbench_technical` |
+| Independent pre-delivery review over hash-locked originals | `workbench_review_prepare` · `workbench_review_start` · `workbench_review_status` (`workbench_review_agent` compat) |
+
+The [A3 drawing gallery](README.md#原创行业参考图展示6-张) shows six discipline-specific examples with full-size previews and editable DXF files.
+
+## Offline vs. Live AutoCAD Boundary
+
+| Workflow | Requires AutoCAD? |
+| --- | --- |
+| Offline DXF generation, geometry QA, technical study cards | No |
+| DXF source intake, block/dimension-chain inspection | No |
+| Vector PDF extraction to editable DXF | No |
+| 3D STEP / IFC / FreeSewing (with optional kernels) | No |
+| Image reading & reference redraw | No |
+| Offline DXF/DWG bridge (`workbench_dwg_bridge`, currently `blocked`) | No (requires user-installed LibreCAD CLI with `DWGSUPPORT`) |
+| Live **DWG** read/write, native preview, DWG save-as | **Yes** — Windows + running licensed AutoCAD + persistent MCP session |
+
+## Core Design Principles
+
+- **Source of truth first**: Every capability's maturity (`verified`, `pilot`, `reference_only`, `blocked`), runtime requirements, limitations, and evidence paths live in [capabilities.yaml](capabilities.yaml). If prose conflicts with the registry, the registry wins.
+- **Revise the working file in place**: Both offline DXF edits (`workbench_patch_opening`, `workbench_project`) and live AutoCAD edits (`cad_mutate`) modify in place. New copies (`new_copy=true`, `cad_save_as`) and PDF exports (`export_pdf=true`, `workbench_export_pdf`) require an explicit request.
+- **Independent review gate**: Deliverables are inspected by `luomu-cad-reviewer` against hash-locked originals and read-back geometry (`workbench_review_prepare` → `workbench_review_start` → `workbench_review_status`, with `workbench_review_agent` kept for compatibility), followed by `workbench_delivery`. Tool exit status alone never counts as delivery acceptance.
+- **Traceable industry isolation**: Covers **29 industry drawing profiles**, **13 discipline configurations**, **98 verified standard citations** (plus **7** industry-supplement standards), and **6 original A3 learning DXFs**. Standards metadata guides lookup and never replaces full-text review or engineering sign-off.
 
 ## Development & Regression Checks
 

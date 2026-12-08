@@ -37,7 +37,7 @@ def test_marketplace_metadata_keeps_same_body_and_explicit_requirements():
     assert 'Windows' in meta['description_en'] and 'sandbox' in meta['description_en']
 
 
-@pytest.mark.parametrize('bad',['../escape','/absolute','other/SKILL.md','luomu-cad/../escape'])
+@pytest.mark.parametrize('bad',['../escape','/absolute','other/SKILL.md','draftseal/../escape'])
 def test_unsafe_upload_archives_rejected(tmp_path,bad):
     p=tmp_path/'bad.zip'
     with zipfile.ZipFile(p,'w') as z:z.writestr(bad,'x')
@@ -47,7 +47,7 @@ def test_unsafe_upload_archives_rejected(tmp_path,bad):
 def test_truncated_marketplace_runtime_rejected(tmp_path):
     p=tmp_path/'missing.zip'
     text,_=marketplace_skill(ROOT)
-    with zipfile.ZipFile(p,'w') as z:z.writestr('luomu-cad/SKILL.md',text)
+    with zipfile.ZipFile(p,'w') as z:z.writestr('draftseal/SKILL.md',text)
     with pytest.raises(ValueError,match='Incomplete runtime'):validate_archive(p)
 
 
@@ -58,13 +58,13 @@ def test_malformed_marketplace_metadata_rejected(tmp_path,field,value):
     header='---\n'+'\n'.join(k+': '+json.dumps(v,ensure_ascii=False) for k,v in meta.items())+'\n---\nBody'
     p=tmp_path/'metadata.zip'
     with zipfile.ZipFile(p,'w') as z:
-        z.writestr('luomu-cad/SKILL.md',header)
-        z.writestr('luomu-cad/pyproject.toml',(ROOT/'pyproject.toml').read_bytes())
+        z.writestr('draftseal/SKILL.md',header)
+        z.writestr('draftseal/pyproject.toml',(ROOT/'pyproject.toml').read_bytes())
     with pytest.raises(ValueError):validate_archive(p)
 
 
-@pytest.mark.parametrize('entry',['luomu-cad/src/luomu_cad/server.py',
-    'luomu-cad/references/technical/card.json','luomu-cad/references/learned/method.md'])
+@pytest.mark.parametrize('entry',['draftseal/src/luomu_cad/server.py',
+    'draftseal/references/technical/card.json','draftseal/references/learned/method.md'])
 def test_marketplace_rejects_third_directory_level(tmp_path,entry):
     p=tmp_path/'deep.zip'
     with zipfile.ZipFile(p,'w') as z:z.writestr(entry,'data')

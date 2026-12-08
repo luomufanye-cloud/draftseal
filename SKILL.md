@@ -1,5 +1,5 @@
 ---
-name: luomu-cad
+name: draftseal
 description: CAD参考图复绘与验收、语义轮廓评测、离线DXF、CadQuery参数化STEP、IfcOpenShell构件与FreeSewing纸样，以及施工节点学习。按交付物选择入口，复绘须校准尺度并对照参考。活动AutoCAD仅通过本地Windows的MCP操作。
 ---
 

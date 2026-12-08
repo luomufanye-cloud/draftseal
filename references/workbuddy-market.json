@@ -1,5 +1,5 @@
 {
-  "name": "luomu-cad",
+  "name": "draftseal",
   "display_name": "Luomu CAD 制图与节点学习",
   "display_name_en": "Luomu CAD Drawing and Detail Study",
   "description": "根据毫米参数生成和修改离线CAD平面DXF、检查几何，或按来源学习构造节点；仅在本地Windows和可用MCP条件下操作已运行的AutoCAD。",

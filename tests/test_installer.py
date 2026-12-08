@@ -54,6 +54,11 @@ def home(tmp_path):
 
 @pytest.fixture
 def dest(home):
+    return home / '.claude' / 'skills' / 'draftseal'
+
+
+@pytest.fixture
+def legacy(home):
     return home / '.claude' / 'skills' / 'luomu-cad'
 
 
@@ -63,7 +68,7 @@ def test_equals_form_selects_the_target(home):
     assert result.returncode == 0, result.stdout + result.stderr
     assert '[codex]' in result.stdout
     assert '[claude]' not in result.stdout
-    assert f'git clone --depth 1 {REPO} {home / ".codex" / "skills" / "luomu-cad"}' in result.stdout
+    assert f'git clone --depth 1 {REPO} {home / ".codex" / "skills" / "draftseal"}' in result.stdout
 
 
 @pytest.mark.parametrize('args', [('--dry-run', '--target'), ('--target=', '--dry-run'),
@@ -136,6 +141,71 @@ def test_force_reinstall_recovers_a_checkout_that_cannot_fast_forward(home, dest
     recovered = _install(home, '--target', 'claude', '--force-reinstall', extra_env=redirect)
     assert recovered.returncode == 0, recovered.stdout + recovered.stderr
     assert (dest / 'SKILL.md').read_text(encoding='utf-8') == 'upstream'
-    backups = list(dest.parent.glob('luomu-cad.bak-*'))
+    backups = list(dest.parent.glob('draftseal.bak-*'))
     assert len(backups) == 1
     assert (backups[0] / 'SKILL.md').read_text(encoding='utf-8') == 'local'
+
+
+def _upstream_with_update(home, tmp_path, origin):
+    env = _env(home)
+    upstream = tmp_path / 'upstream'
+    bare = tmp_path / 'upstream.git'
+    _repository(upstream, 'initial skill', env)
+    _git(env, 'clone', '-q', '--bare', str(upstream), str(bare))
+    redirect = {'GIT_CONFIG_COUNT': '1', 'GIT_CONFIG_KEY_0': f'url.{bare.as_uri()}.insteadOf',
+                'GIT_CONFIG_VALUE_0': origin}
+    return env, upstream, bare, redirect
+
+
+@pytest.mark.parametrize('origin', [REPO, LEGACY_REPO])
+def test_legacy_checkout_is_renamed_and_updated(home, dest, legacy, tmp_path, origin):
+    env, upstream, bare, redirect = _upstream_with_update(home, tmp_path, origin)
+    _git(_env(home, redirect), 'clone', '-q', origin, str(legacy))
+    (upstream / 'SKILL.md').write_text('updated skill', encoding='utf-8')
+    _git(env, 'commit', '-q', '-am', 'update', cwd=upstream)
+    _git(env, 'push', '-q', str(bare), 'HEAD', cwd=upstream)
+
+    result = _install(home, '--target', 'claude', extra_env=redirect)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert 'claude: migrated' in result.stdout
+    assert not legacy.exists()
+    assert (dest / 'SKILL.md').read_text(encoding='utf-8') == 'updated skill'
+    assert list(dest.parent.iterdir()) == [dest]
+
+
+def test_foreign_legacy_directory_is_left_untouched(home, dest, legacy, tmp_path):
+    env, upstream, bare, redirect = _upstream_with_update(home, tmp_path, REPO)
+    _repository(legacy, 'foreign', env, 'https://github.com/someone/luomu-cad.git')
+
+    result = _install(home, '--target', 'claude', extra_env=redirect)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert 'leaving it untouched' in result.stdout
+    assert (legacy / 'SKILL.md').read_text(encoding='utf-8') == 'foreign'
+    assert (dest / 'SKILL.md').read_text(encoding='utf-8') == 'initial skill'
+
+
+def test_both_directories_present_updates_new_and_warns(home, dest, legacy, tmp_path):
+    env, upstream, bare, redirect = _upstream_with_update(home, tmp_path, REPO)
+    _git(_env(home, redirect), 'clone', '-q', REPO, str(dest))
+    _repository(legacy, 'old', env, LEGACY_REPO)
+
+    result = _install(home, '--target', 'claude', extra_env=redirect)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert 'claude: updated' in result.stdout
+    assert 'still exists' in result.stdout
+    assert (legacy / 'SKILL.md').read_text(encoding='utf-8') == 'old'
+
+
+def test_dry_run_migration_changes_nothing(home, dest, legacy):
+    _repository(legacy, 'local', _env(home), LEGACY_REPO)
+
+    result = _install(home, '--target', 'claude', '--dry-run')
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert '[dry-run] rename' in result.stdout
+    assert 'claude: migrated' in result.stdout
+    assert (legacy / 'SKILL.md').read_text(encoding='utf-8') == 'local'
+    assert not dest.exists()

@@ -25,7 +25,9 @@ import path from "node:path";
 const REPO = "https://github.com/luomufanye-cloud/draftseal.git";
 const LEGACY_REPO = "https://github.com/luomufanye-cloud/luomu-cad.git";
 // Match SKILL.md's name so every host can discover the installed skill.
-const DIR_NAME = "luomu-cad";
+const DIR_NAME = "draftseal";
+// Directory name used before the rename; an own checkout there is renamed, never deleted.
+const LEGACY_DIR_NAME = "luomu-cad";
 
 /** skill roots are resolved from the home directory, never hardcoded. */
 const TARGETS = {
@@ -157,14 +159,34 @@ function installOne(host) {
     if (!dryRun) fs.mkdirSync(root, { recursive: true });
   }
 
+  const legacy = path.join(root, LEGACY_DIR_NAME);
+  let migrated = false;
+  if (fs.existsSync(legacy)) {
+    if (fs.existsSync(dest)) {
+      warn(`old directory ${LEGACY_DIR_NAME} still exists next to ${DIR_NAME}`);
+      warn("remove it yourself so your agent does not load the skill twice");
+    } else if (isOurCheckout(legacy)) {
+      log(`  migrating ${LEGACY_DIR_NAME} -> ${DIR_NAME} (rename, nothing deleted)`);
+      if (dryRun) log(`  [dry-run] rename ${legacy} -> ${dest}`);
+      else fs.renameSync(legacy, dest);
+      migrated = true;
+      if (dryRun) {
+        run("git", ["-C", dest, "pull", "--ff-only"]);
+        return "migrated";
+      }
+    } else {
+      warn(`${LEGACY_DIR_NAME} exists but is not a checkout of this repository; leaving it untouched`);
+    }
+  }
+
   if (fs.existsSync(dest)) {
     const ours = isOurCheckout(dest);
     if (ours) {
       log("  existing checkout found, fast-forwarding");
       try {
         run("git", ["-C", dest, "pull", "--ff-only"]);
-        log("  updated");
-        return "updated";
+        log(migrated ? "  migrated and updated" : "  updated");
+        return migrated ? "migrated" : "updated";
       } catch (e) {
         warn("fast-forward failed; nothing was deleted or reset");
         warn(String(e.message).split("\n")[0]);
@@ -222,7 +244,7 @@ function main() {
   log("\n--- summary ---");
   for (const [h, r] of Object.entries(results)) log(`  ${h}: ${r}`);
 
-  const ok = Object.entries(results).filter(([, r]) => ["installed", "updated"].includes(r));
+  const ok = Object.entries(results).filter(([, r]) => ["installed", "updated", "migrated"].includes(r));
   if (ok.length) {
     log("\nNext steps (the installer does not run these for you):");
     for (const [h] of ok) {

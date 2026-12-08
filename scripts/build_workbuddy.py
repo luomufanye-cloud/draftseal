@@ -68,7 +68,7 @@ def marketplace_skill(root):
     for key in FIELDS:
         if not isinstance(meta.get(key), str) or not meta[key].strip():
             raise ValueError('Missing WorkBuddy metadata: '+key)
-    if meta['name'] != 'luomu-cad':
+    if meta['name'] != 'draftseal':
         raise ValueError('Unexpected Skill identity')
     text = (root/'SKILL.md').read_text(encoding='utf-8')
     parts = text.split('---', 2)
@@ -85,20 +85,20 @@ def validate_archive(path):
             raise ValueError('Duplicate or corrupted ZIP entries')
         for name in names:
             p = PurePosixPath(name)
-            if p.is_absolute() or '..' in p.parts or '\\' in name or p.parts[0] != 'luomu-cad':
+            if p.is_absolute() or '..' in p.parts or '\\' in name or p.parts[0] != 'draftseal':
                 raise ValueError('Unsafe or incorrectly rooted Skill entry')
             if len(p.parts)>(2 if name.endswith('/') else 3):
                 raise ValueError('WorkBuddy directory depth exceeded: '+name)
-        text = archive.read('luomu-cad/SKILL.md').decode('utf-8')
+        text = archive.read('draftseal/SKILL.md').decode('utf-8')
         header = text.split('---',2)[1]
         meta = {line.split(':',1)[0]:json.loads(line.split(':',1)[1]) for line in header.strip().splitlines()}
         if any(not isinstance(meta.get(key),str) or not meta[key].strip() for key in FIELDS):
             raise ValueError('Missing required marketplace field')
         try:
-            project=tomllib.loads(archive.read('luomu-cad/pyproject.toml').decode('utf-8'))
+            project=tomllib.loads(archive.read('draftseal/pyproject.toml').decode('utf-8'))
         except KeyError as exc:
             raise ValueError('Incomplete runtime: pyproject.toml') from exc
-        if meta['name']!='luomu-cad' or meta['version']!=project['project']['version']:
+        if meta['name']!='draftseal' or meta['version']!=project['project']['version']:
             raise ValueError('Marketplace identity/version mismatch')
         for required in ['scripts/preflight.py','scripts/entry.py','scripts/verify_tasks.py',
                          'agents/luomu-cad-reviewer.md','scripts/install_review_agent.py','scripts/verify_delivery.py',
@@ -107,9 +107,9 @@ def validate_archive(path):
                          'luomu_cad/native_delivery.py','luomu_cad/native_correspondence.py','luomu_cad/pdf_strokes.py',
                          'luomu_cad/server.py','technical/pipe-root-interface-training.json',
                          'learned/index.md','examples/two-room.json','uv.lock']:
-            if 'luomu-cad/'+required not in names:
+            if 'draftseal/'+required not in names:
                 raise ValueError('Incomplete runtime: '+required)
-        return {'ok': True, 'version':meta['version'], 'root':'luomu-cad', 'files':len(names),
+        return {'ok': True, 'version':meta['version'], 'root':'draftseal', 'files':len(names),
                 'max_directory_depth':2}
 
 
@@ -118,11 +118,11 @@ def main():
     validate(paths)
     _,meta = marketplace_skill(ROOT)
     content=market_files(ROOT,paths)
-    target = ROOT/'dist'/f"luomu-cad-workbuddy-{meta['version']}.zip"
+    target = ROOT/'dist'/f"draftseal-workbuddy-{meta['version']}.zip"
     target.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as archive:
         for name,data in content.items():
-            archive.writestr('luomu-cad/'+name,data)
+            archive.writestr('draftseal/'+name,data)
     result = {**validate_archive(target), 'path':str(target),
               'sha256':hashlib.sha256(target.read_bytes()).hexdigest(),
               'marketplace_sandbox_verified':False}

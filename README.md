@@ -45,7 +45,7 @@ npx github:luomufanye-cloud/draftseal --target claude   # 或 --target codex
 ## 可复现的验证记录
 
 - **AutoCAD 2024 双实例实测。** 在 Windows 上分别启动两条 MCP 会话，写入 12 条直线和 12 个圆。回读核对句柄、端点、圆心和半径，跨窗口使用错误文档令牌被拒绝。[实机环境与结果](references/release-validation-1.0.md#活动-autocad)
-- **DXF 局改回归。** 在公开的两房样例中，把 `M2` 门洞由 **900 mm 改为 1000 mm**，保留同一文件路径，并比较其他门窗、外墙和房间实体的前后快照。另有用例验证范围外变化会拦截写回。[输入参数](examples/two-room.json) · [回归用例](tests/test_drawing.py)
+- **DXF 局改回归。** 在公开的两房样例中，把 `M2` 门洞由 **900 mm 改为 1000 mm**，保留同一文件路径，并比较其他门窗、外墙和房间实体的前后快照。另有用例验证范围外变化会拦截写回。[输入参数](examples/two-room.json) · [回归用例](https://github.com/luomufanye-cloud/draftseal/blob/main/tests/test_drawing.py)
 - **DWG 保存与重开。** 原生验收脚本通过同一 MCP 会话创建测试图，保存 DWG，关闭后重开，按句柄比对实体、圆弧和原生尺寸，并记录实际回读结果。[实机验收步骤](references/native-validation.md) · [复现脚本](scripts/verify_native.py)
 
 原生 DWG 工作流需要本机 Windows、已授权的 AutoCAD 和持久 MCP 会话。离线 DXF 自检可独立运行。

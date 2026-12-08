@@ -29,7 +29,7 @@ Editable drawings: [Guest room plan DXF](examples/learning-interior-bedroom.dxf)
 ## Verification you can reproduce
 
 - **Two AutoCAD 2024 instances on Windows.** Two MCP sessions wrote 12 lines and 12 circles and read back handles, endpoints, centers, and radii. A document token from the other instance was rejected. [Test environment and results](references/release-validation-1.0.md#活动-autocad)
-- **Scoped DXF revision.** A public two-room fixture widens opening `M2` from **900 mm to 1000 mm** at the same output path. The test compares snapshots of the other openings, exterior wall, and room. A separate regression rejects a change outside the edit scope. [Input fixture](examples/two-room.json) · [Regression tests](tests/test_drawing.py)
+- **Scoped DXF revision.** A public two-room fixture widens opening `M2` from **900 mm to 1000 mm** at the same output path. The test compares snapshots of the other openings, exterior wall, and room. A separate regression rejects a change outside the edit scope. [Input fixture](examples/two-room.json) · [Regression tests](https://github.com/luomufanye-cloud/draftseal/blob/main/tests/test_drawing.py)
 - **DWG save and reopen.** The native verification script creates a test drawing through one MCP session, saves and reopens the DWG, and checks entities, arcs, and native dimensions by handle. [Verification procedure](references/native-validation.md) · [Script](scripts/verify_native.py)
 
 Native DWG workflows require Windows, a licensed AutoCAD installation, and a persistent MCP session. Offline DXF checks run separately. See [capabilities.yaml](capabilities.yaml) for the tested scope and requirements of each capability.

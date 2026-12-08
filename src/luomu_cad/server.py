@@ -18,7 +18,11 @@ jobs=Jobs()
 instance_profile=os.environ.get('LUOMU_CAD_INSTANCE_PROFILE') or None
 if instance_profile is not None and not re.fullmatch(r'[a-z][a-z0-9-]{0,31}',instance_profile):
     raise ValueError('LUOMU_CAD_INSTANCE_PROFILE must contain 1–32 lowercase letters, digits or hyphens, starting with a letter')
-cad_access=CadAccess(os.environ.get('LUOMU_CAD_COORDINATION_ROOT',ROOT/'runtime/cad-access'),instance_profile)
+cad_access=CadAccess(
+    os.environ.get('LUOMU_CAD_COORDINATION_ROOT',ROOT/'runtime/cad-access'),
+    instance_profile,
+    require_claim=os.environ.get('LUOMU_CAD_REQUIRE_TASK_CLAIM')=='1',
+)
 live_operations=ROOT/'runtime/live-operations'
 if instance_profile:
     live_operations=live_operations/'profiles'/('cad-'+instance_profile)
@@ -36,10 +40,10 @@ def _requires_delivery_review(result):
     return result
 
 
-async def _cad(method,*args,**kwargs):
+async def _cad(method,*args,mutation=None,**kwargs):
     try:
         def invoke():
-            with cad_access.guard(method):
+            with cad_access.guard(method,mutation=mutation):
                 return getattr(cad,method)(*args,**kwargs)
         return await asyncio.get_running_loop().run_in_executor(cad_thread,invoke)
     except Exception as exc:
@@ -58,6 +62,7 @@ async def workbench_cad_access(operation:Literal['status','claim','amend','relea
     claim holds shared CAD ownership for this service/task until release or
     process exit. Record the actual task's edit/open/save/close/export booleans;
     omitted permissions are false. This records authorization, not grants it.
+    In task-scoped mode, claim before opening, editing, saving, closing or PDF export.
     amend requires the latest user instruction and current expected_revision.
     status remains available to waiting tasks; no force takeover or CAD action.
     """
@@ -95,6 +100,7 @@ def workbench_status() -> dict:
     from importlib.metadata import version
     return {"ok":True,"skill":"luomu-cad","version":__version__,"transport":"stdio-mcp",
         "output_root":str(jobs.root),"live_writes_enabled":os.environ.get("LUOMU_CAD_LIVE_WRITES")=="1",
+        "task_claim_required":cad_access.require_claim,
         "instance_profile":instance_profile,
         "dependencies":{name:version(name) for name in ("mcp","ezdxf","shapely","scrapling","protego")}}
 
@@ -833,7 +839,7 @@ async def cad_presentation_snapshot(document_token:str,max_entities:int=20000) -
 @mcp.tool()
 async def cad_mutate(operation_id:str,document_token:str,operation:str,arguments:dict) -> dict:
     """Authorized live line/circle/arc/polyline/text/dimension/hatch/properties/save; angles are degrees. dimension accepts rotation (rotated dim) and text_override containing exactly one <> measured value. hatch fills either an existing closed polyline/circle boundary handle or explicit points drawn as the closed outline on boundary_layer (optional inner handles, inner_circles [[x,y,r]], pattern ANSI31/ANSI32/ANSI37/NET/SOLID, scale, angle); the result lists outline_handles it drew. Requires session write flag and document token. Interrupted operations stay uncertain and are never automatically replayed."""
-    return await _cad("mutate",operation_id,document_token,operation,arguments)
+    return await _cad("mutate",operation_id,document_token,operation,arguments,mutation=operation)
 
 
 @mcp.tool()

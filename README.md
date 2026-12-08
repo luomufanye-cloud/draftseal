@@ -2,29 +2,45 @@
 
 # DraftSeal
 
-**面向工程制图与图纸交付的开源 Agent Skill 和 MCP 工具集。**
-
-DraftSeal 把参考复绘、原图修订、几何实测和独立复核放到同一个 CAD 工作流里。Windows 上可通过 MCP 操作 AutoCAD 原生 DWG，也可以离线生成、修改和检查可编辑 DXF。
-
-[安装与试用](#快速开始) · [实机与回归验证](#可复现的验证记录) · [可编辑图纸](#原创行业参考图展示6-张) · [交付复核规范](references/customer-delivery.md) · [QQ 交流群 **1106423166**](#交流与反馈)
+**让 AI 在你开着的 AutoCAD 里画施工图，交付前由独立审查把关。**
 
 [![GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Release](https://img.shields.io/github/v/release/luomufanye-cloud/draftseal)](https://github.com/luomufanye-cloud/draftseal/releases/latest)
+
+<!-- TODO(录屏)：放一段 30 秒真实 AutoCAD 实况（Agent 在活动 DWG 中画图 → 回读 → 独立复核），存为 docs/assets/demo.gif 后取消下一行注释
+<p align="center"><img src="docs/assets/demo.gif" alt="DraftSeal 在活动 AutoCAD 中绘图并复核" width="880"></p>
+-->
 
 <p>
   <a href="docs/assets/learning-previews/learning-interior-bedroom.png"><img width="365" alt="客房与卫生间 CAD 平面图，包含门窗和标高" src="docs/assets/learning-previews/learning-interior-bedroom.png"></a>
   <a href="docs/assets/learning-previews/learning-mechanical-shaft.png"><img width="365" alt="带键槽传动轴的 CAD 图纸，包含断面与公差" src="docs/assets/learning-previews/learning-mechanical-shaft.png"></a>
 </p>
 
-可编辑源图：[客房平面 DXF](examples/learning-interior-bedroom.dxf) · [传动轴零件 DXF](examples/learning-mechanical-shaft.dxf)
+```sh
+npx github:luomufanye-cloud/draftseal --target claude   # 或 --target codex
+```
 
-## DraftSeal 的核心能力
+[安装与试用](#快速开始) · [实机与回归验证](#可复现的验证记录) · [适用范围](#适用范围) · [可编辑图纸](#原创行业参考图展示6-张) · [QQ 交流群 **1106423166**](#交流与反馈)
 
-| 工作场景 | DraftSeal 如何处理 |
+## 为什么用 DraftSeal
+
+| 你关心的 | DraftSeal 怎么做 |
 | --- | --- |
-| **在多个 AutoCAD 窗口改 DWG** | 每条专用 MCP 会话绑定一个 AutoCAD 实例和图纸令牌。不同实例可并行，同一实例内写入排队。读取、编辑、原生预览与保存都针对已确认的文档。[多窗口工作流](references/cad-task-coordination.md) |
-| **修改现有 DXF 中的指定构件** | 门窗局改和共享图册先在暂存区校核，再更新工作文件。门窗局改按实体快照检查范围外的变化，发现未授权的实体变动就拒绝写回。[增量改图与图册](references/shared-project-atlas.md) |
-| **让复核结果对应最终文件** | 独立复核代理从原始任务、源图和成果文件取证，核对尺寸、原生实体及图面。审查记录绑定最终成果的 SHA-256，图纸修改后需要重新绑定证据。[客户交付与独立复核](references/customer-delivery.md) |
-| **按图种组织标准与验收** | 29 个行业图种、13 类专业配置、98 条已查证标准题录，另有 7 条行业增补。按任务选择专业和对应标准，应用条文时核实地区、版本和适用范围。[行业交付分类](references/industry-delivery-index.md) |
+| **直接改正在打开的 DWG** | 持久 MCP 会话绑定 AutoCAD 实例和图纸令牌。多窗口可并行，同一实例写入排队，用错文档令牌会被拒绝。[多窗口工作流](references/cad-task-coordination.md) |
+| **AI 不能自己说合格** | 独立复核代理只读原始任务、源图和成果取证，审查记录绑定最终成果的 SHA-256，图纸再改就要重新复核。[客户交付与独立复核](references/customer-delivery.md) |
+| **建筑与室内施工图** | 房间平面、地天花完成面、墙面立面、定向剖面、柜体多视图和共享图册，另支持参考图与扫描图复绘。[增量改图与图册](references/shared-project-atlas.md) |
+| **只改该改的** | 局改先在暂存区校核，按实体快照比对范围外变化，发现未授权变动就拒绝写回。 |
+
+## 适用范围
+
+| 难度 | 典型任务 | 当前定位 |
+| :--- | :--- | :--- |
+| L1 · 基础 | 单张平面、单个零件、按明确尺寸绘制 | 🟢 推荐 |
+| L2 · 常规 | 参考图复绘、指定构件局改、柜体多视图 | 🟢 推荐 |
+| L3 · 综合 | 多视图共享图册、多房间平立剖联动 | 🟡 有条件适用，分段执行 |
+| L4 · 复杂 | 整套相互关联的施工图 | 🟠 探索阶段，不承诺可靠交付 |
+| L5 · 专业设计 | 从零完成工程方案、结构计算、全面规范审查 | 🔴 不在适用范围 |
+
+分级只帮助判断任务规模，不是成功率承诺。关键尺寸缺失时不由 AI 补造；用于施工或生产的图纸须经专业人员审核。各能力的验证等级以[能力清单](capabilities.yaml)为准。
 
 ## 可复现的验证记录
 
@@ -32,7 +48,7 @@ DraftSeal 把参考复绘、原图修订、几何实测和独立复核放到同�
 - **DXF 局改回归。** 在公开的两房样例中，把 `M2` 门洞由 **900 mm 改为 1000 mm**，保留同一文件路径，并比较其他门窗、外墙和房间实体的前后快照。另有用例验证范围外变化会拦截写回。[输入参数](examples/two-room.json) · [回归用例](tests/test_drawing.py)
 - **DWG 保存与重开。** 原生验收脚本通过同一 MCP 会话创建测试图，保存 DWG，关闭后重开，按句柄比对实体、圆弧和原生尺寸，并记录实际回读结果。[实机验收步骤](references/native-validation.md) · [复现脚本](scripts/verify_native.py)
 
-原生 DWG 工作流需要本机 Windows、已授权的 AutoCAD 和持久 MCP 会话。离线 DXF 自检可独立运行。各能力的验证等级、环境及限制列在[能力清单](capabilities.yaml)。
+原生 DWG 工作流需要本机 Windows、已授权的 AutoCAD 和持久 MCP 会话。离线 DXF 自检可独立运行。
 
 DraftSeal 原名 Luomu CAD。当前正式版 **1.0.0**。[更新记录](CHANGELOG.md) · [Agent 文档](llms.txt)
 
@@ -49,6 +65,8 @@ npx github:luomufanye-cloud/draftseal --target claude
 也可以[下载固定版本 1.0.0](https://github.com/luomufanye-cloud/draftseal/releases/download/v1.0.0/luomu-cad-1.0.0-source.zip)，解压到宿主的 `luomu-cad` 技能目录，让 `SKILL.md` 位于目录根部。[宿主接入方式](references/usage.md#按宿主能力接入)
 
 装好以后，先[运行自检](#一条命令验收安装)，再[生成两房示例](#首次自检与离线示例)。打开输出的 `plan.dxf` 和 `preview.png`，在 `qa.json` 里查看几何检查结果。这一步无需连接 AutoCAD。
+
+标准与行业覆盖（29 个行业图种、13 类专业配置、98 条已查证标准题录）见下方[行业覆盖与国标 / 行业标准索引](#行业覆盖与国标--行业标准索引)。
 
 <details>
 <summary>其他宿主、MCP 配置与 HTTPS 安装</summary>

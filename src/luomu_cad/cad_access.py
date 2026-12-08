@@ -34,7 +34,8 @@ def _permissions(value,defaults=None):
 
 
 class CadAccess:
-    def __init__(self,root,profile=None):
+    def __init__(self,root,profile=None,*,require_claim=False):
+        self.require_claim=require_claim
         self.coordination_root=Path(root).resolve()
         self.root=self.coordination_root/'profiles'/('cad-'+profile) if profile else self.coordination_root
         self.instance_hwnd=None
@@ -143,18 +144,25 @@ class CadAccess:
             return {'ok':True,'busy':False,'owned_by_this_service':False,'owner':None,**binding}
 
     def _authorize(self,permission):
-        if self._owner is not None and permission and not self._owner['permissions'][permission]:
+        if permission is None:
+            return
+        if self._owner is None:
+            if self.require_claim:
+                raise ValueError('CAD_TASK_CLAIM_REQUIRED: '+permission)
+            return
+        if not self._owner['permissions'][permission]:
             raise ValueError('CAD_TASK_ACTION_NOT_AUTHORIZED: '+permission+
                              '; retain the task boundary or amend from an actual new user instruction')
 
     @contextmanager
-    def guard(self,method):
+    def guard(self,method,*,mutation=None):
         if method in PASSIVE:
             yield
             return
         if method not in ACTIONS:raise ValueError('CAD_ACTION_NOT_CLASSIFIED: '+method)
+        permission='save' if method=='mutate' and mutation=='save' else ACTIONS[method]
         with self._lock, ExitStack() as locks:
-            self._authorize(ACTIONS[method])
+            self._authorize(permission)
             if method=='start' and self.instance_hwnd is None:
                 # A process snapshot and activation must not race another launcher.
                 locks.enter_context(workspace_lock(self.coordination_root/'launch'))

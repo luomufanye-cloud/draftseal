@@ -233,6 +233,35 @@ async def test_no_export_task_blocks_offline_pdf_before_exporter_runs(tmp_path,m
     access.release('task')
 
 
+@pytest.mark.asyncio
+async def test_task_scoped_writes_require_claim_and_in_place_save_requires_save_permission(tmp_path,monkeypatch):
+    access=CadAccess(tmp_path,require_claim=True)
+    monkeypatch.setattr(server,'cad_access',access)
+
+    class FakeCad:
+        def mutate(self,operation_id,document_token,operation,arguments):
+            return {'ok':True,'operation':operation}
+
+    monkeypatch.setattr(server,'cad',FakeCad())
+    line={'start':[0,0],'end':[10,0]}
+    result=await server.cad_mutate('draw','token','line',line)
+    assert result['error']=='CAD_TASK_CLAIM_REQUIRED: edit'
+    with pytest.raises(ValueError,match='CAD_TASK_CLAIM_REQUIRED: export'):
+        with access.file_export():pass
+
+    await server.workbench_cad_access('claim','draw-task',{'edit':True},'Draw in the working document')
+    assert (await server.cad_mutate('draw','token','line',line))['ok']
+    result=await server.cad_mutate('save','token','save',{})
+    assert 'CAD_TASK_ACTION_NOT_AUTHORIZED: save' in result['error']
+    await server.workbench_cad_access('release','draw-task')
+
+    await server.workbench_cad_access('claim','save-task',{'save':True},'Save the working document')
+    assert (await server.cad_mutate('save','token','save',{}))['ok']
+    result=await server.cad_mutate('another-line','token','line',line)
+    assert 'CAD_TASK_ACTION_NOT_AUTHORIZED: edit' in result['error']
+    await server.workbench_cad_access('release','save-task')
+
+
 def test_all_current_cad_gateway_methods_have_a_deliberate_access_classification():
     tree=ast.parse((ROOT/'src/luomu_cad/server.py').read_text(encoding='utf8'))
     methods={n.args[0].value for n in ast.walk(tree) if isinstance(n,ast.Call)

@@ -2,11 +2,11 @@
 
 # DraftSeal
 
-**给 AI Agent 用的 CAD 制图与改图工具。改完的图能继续编辑，也能重新打开核对。**
+**面向工程制图与图纸交付的开源 Agent Skill 和 MCP 工具集。**
 
-在本机 AutoCAD 里读取、修改和保存原生 DWG，也可以离线生成和检查 DXF。适合根据参考图复绘、修改已有图纸，以及在交付前量一遍关键尺寸。
+DraftSeal 把参考复绘、原图修订、几何实测和独立复核放到同一个 CAD 工作流里。Windows 上可通过 MCP 操作 AutoCAD 原生 DWG，也可以离线生成、修改和检查可编辑 DXF。
 
-[快速开始](#快速开始) · [可编辑样图](#原创行业参考图展示6-张) · [AutoCAD 实机验证](references/release-validation-1.0.md) · [交付复核](references/customer-delivery.md)
+[安装与试用](#快速开始) · [实机与回归验证](#可复现的验证记录) · [可编辑图纸](#原创行业参考图展示6-张) · [交付复核规范](references/customer-delivery.md) · [QQ 交流群 **1106423166**](#交流与反馈)
 
 [![GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Release](https://img.shields.io/github/v/release/luomufanye-cloud/draftseal)](https://github.com/luomufanye-cloud/draftseal/releases/latest)
 
@@ -15,17 +15,26 @@
   <a href="docs/assets/learning-previews/learning-mechanical-shaft.png"><img width="365" alt="带键槽传动轴的 CAD 图纸，包含断面与公差" src="docs/assets/learning-previews/learning-mechanical-shaft.png"></a>
 </p>
 
-打开原图量一遍：[客房平面 DXF](examples/learning-interior-bedroom.dxf) · [传动轴零件 DXF](examples/learning-mechanical-shaft.dxf)
+可编辑源图：[客房平面 DXF](examples/learning-interior-bedroom.dxf) · [传动轴零件 DXF](examples/learning-mechanical-shaft.dxf)
 
-## 一次改图怎么交付
+## DraftSeal 的核心能力
 
-1. **在指定图纸上改。** 把要动的位置和尺寸交给 Agent。以已打开的 AutoCAD 图纸或现有 DXF 为工作文件，按原路径修订。只在明确要求时另存或导出 PDF。
-2. **从实际图纸读回结果。** 核对几何和尺寸，查看原生预览。需要交付核验时，从保存后的最终文件取证，把结论和这次保存的版本绑定。
-3. **把复核交给另一个 Agent。** 在支持独立子代理的宿主中，复核员只看原始要求、源图和最终文件，发现错项就交回修复，再复核改动处。
+| 工作场景 | DraftSeal 如何处理 |
+| --- | --- |
+| **在多个 AutoCAD 窗口改 DWG** | 每条专用 MCP 会话绑定一个 AutoCAD 实例和图纸令牌。不同实例可并行，同一实例内写入排队。读取、编辑、原生预览与保存都针对已确认的文档。[多窗口工作流](references/cad-task-coordination.md) |
+| **修改现有 DXF 中的指定构件** | 门窗局改和共享图册先在暂存区校核，再更新工作文件。门窗局改按实体快照检查范围外的变化，发现未授权的实体变动就拒绝写回。[增量改图与图册](references/shared-project-atlas.md) |
+| **让复核结果对应最终文件** | 独立复核代理从原始任务、源图和成果文件取证，核对尺寸、原生实体及图面。审查记录绑定最终成果的 SHA-256，图纸修改后需要重新绑定证据。[客户交付与独立复核](references/customer-delivery.md) |
+| **按图种组织标准与验收** | 29 个行业图种、13 类专业配置、98 条已查证标准题录，另有 7 条行业增补。按任务选择专业和对应标准，应用条文时核实地区、版本和适用范围。[行业交付分类](references/industry-delivery-index.md) |
 
-**实机记录。** 1.0.0 在 Windows 和 AutoCAD 2024 上用两条 MCP 会话分别连接两个窗口，回读核对直线端点和圆的几何，并验证跨窗口使用错误图纸令牌会被拒绝。[查看测试条件与记录](references/release-validation-1.0.md#活动-autocad)
+## 可复现的验证记录
 
-DraftSeal 原名 Luomu CAD。当前正式版 **1.0.0**。[更新记录](CHANGELOG.md) · [功能验证范围](capabilities.yaml) · [给 Agent 的文档](llms.txt)
+- **AutoCAD 2024 双实例实测。** 在 Windows 上分别启动两条 MCP 会话，写入 12 条直线和 12 个圆。回读核对句柄、端点、圆心和半径，跨窗口使用错误文档令牌被拒绝。[实机环境与结果](references/release-validation-1.0.md#活动-autocad)
+- **DXF 局改回归。** 在公开的两房样例中，把 `M2` 门洞由 **900 mm 改为 1000 mm**，保留同一文件路径，并比较其他门窗、外墙和房间实体的前后快照。另有用例验证范围外变化会拦截写回。[输入参数](examples/two-room.json) · [回归用例](tests/test_drawing.py)
+- **DWG 保存与重开。** 原生验收脚本通过同一 MCP 会话创建测试图，保存 DWG，关闭后重开，按句柄比对实体、圆弧和原生尺寸，并记录实际回读结果。[实机验收步骤](references/native-validation.md) · [复现脚本](scripts/verify_native.py)
+
+原生 DWG 工作流需要本机 Windows、已授权的 AutoCAD 和持久 MCP 会话。离线 DXF 自检可独立运行。各能力的验证等级、环境及限制列在[能力清单](capabilities.yaml)。
+
+DraftSeal 原名 Luomu CAD。当前正式版 **1.0.0**。[更新记录](CHANGELOG.md) · [Agent 文档](llms.txt)
 
 ## 快速开始
 
@@ -480,6 +489,12 @@ Luomu CAD 构件库提供墙体切洞和二维组件生成函数，按源图选�
 | `JTG D60-2015` | 公路桥涵设计通用规范 | `bridge_tunnel` | design | official_publication |
 
 </details>
+
+## 交流与反馈
+
+**QQ 交流群：`1106423166`**。在 QQ 中搜索群号即可申请加入。欢迎交流安装配置、DWG／DXF 改图场景和复跑结果。
+
+能稳定复现的问题也可提交 [GitHub Issue](https://github.com/luomufanye-cloud/draftseal/issues/new)。请附 Agent 宿主、AutoCAD 或 Python 版本、复现步骤和可公开的最小样例。
 
 ## 作者与许可证
 

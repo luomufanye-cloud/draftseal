@@ -2,11 +2,11 @@
 
 # DraftSeal
 
-**Draft and revise editable CAD drawings with an AI agent. Open the saved file and verify what changed.**
+**An open-source Agent Skill and MCP toolkit for CAD drafting, revision, and delivery review.**
 
-Read, edit, and save native DWGs in desktop AutoCAD, or build and inspect DXFs offline. Use DraftSeal for reference redraws, changes to existing drawings, and geometric checks before handoff.
+DraftSeal brings reference redraws, scoped edits, geometry verification, and independent review into one CAD workflow. Work with native DWGs in desktop AutoCAD over MCP, or generate, revise, and inspect editable DXFs offline.
 
-[Quick Start](#quick-start) · [Editable examples](README.md#原创行业参考图展示6-张) · [AutoCAD test record](references/release-validation-1.0.md) · [Delivery review](references/customer-delivery.md)
+[Install and try it](#quick-start) · [Verification records](#verification-you-can-reproduce) · [Editable drawings](README.md#原创行业参考图展示6-张) · [Delivery review](references/customer-delivery.md) · [QQ group **1106423166**](#community-and-feedback)
 
 [![GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Release](https://img.shields.io/github/v/release/luomufanye-cloud/draftseal)](https://github.com/luomufanye-cloud/draftseal/releases/latest)
 
@@ -15,17 +15,26 @@ Read, edit, and save native DWGs in desktop AutoCAD, or build and inspect DXFs o
   <a href="docs/assets/learning-previews/learning-mechanical-shaft.png"><img width="365" alt="Keyed transmission shaft drawing with a section and tolerances" src="docs/assets/learning-previews/learning-mechanical-shaft.png"></a>
 </p>
 
-Open an editable example: [Guest room plan DXF](examples/learning-interior-bedroom.dxf) · [Transmission shaft DXF](examples/learning-mechanical-shaft.dxf)
+Editable drawings: [Guest room plan DXF](examples/learning-interior-bedroom.dxf) · [Transmission shaft DXF](examples/learning-mechanical-shaft.dxf)
 
-## From a drawing change to a checked handoff
+## Core capabilities
 
-1. **Revise the designated drawing.** Give the agent the location and dimensions to change. Use the open AutoCAD drawing or an existing DXF, with an explicit request for a separate copy or PDF export.
-2. **Read the geometry from the file.** Inspect the dimensions and the native preview. For delivery review, take evidence from the saved file and bind it to the exact version reviewed.
-3. **Have a separate agent review the result.** On hosts that support independent agents, the reviewer works from the original brief, reference drawings, and final files. Findings go back to the drawing agent for correction and recheck.
+| Workflow | What DraftSeal does |
+| --- | --- |
+| **Edit native DWGs across AutoCAD windows** | Each dedicated MCP session binds to an AutoCAD instance and uses that instance's document token. Separate instances can run in parallel. Writes within one instance queue. [Multi-window workflow](references/cad-task-coordination.md) |
+| **Revise a specific opening in an existing DXF** | Opening edits and shared drawing sets are staged and checked before the working file is updated. Opening edits compare out-of-scope entity snapshots and reject the write if any of those entities change. [Revision and drawing sets](references/shared-project-atlas.md) |
+| **Tie the review to the delivered file** | A separate reviewer uses the original brief, references, and candidate files to check dimensions, native entities, and the rendered drawing. The review is tied to the final file's SHA-256, so a later revision needs its own evidence. [Independent delivery review](references/customer-delivery.md) |
+| **Apply discipline-specific drawing checks** | The project indexes 29 industry drawing profiles, 13 discipline configurations, 98 verified standards references, and 7 additional discipline references. Each task still requires checking the applicable jurisdiction, edition, and clauses. [Industry delivery index](references/industry-delivery-index.md) |
 
-**Tested with AutoCAD 2024 on Windows.** Two MCP sessions attached to separate AutoCAD windows. The test recovered line and circle geometry and verified that a document token from the other window was rejected. [Test setup and results](references/release-validation-1.0.md#活动-autocad)
+## Verification you can reproduce
 
-Previously named Luomu CAD. Latest stable release: **1.0.0**. [Changelog](CHANGELOG.md) · [Capability status](capabilities.yaml) · [Agent documentation](llms.txt)
+- **Two AutoCAD 2024 instances on Windows.** Two MCP sessions wrote 12 lines and 12 circles and read back handles, endpoints, centers, and radii. A document token from the other instance was rejected. [Test environment and results](references/release-validation-1.0.md#活动-autocad)
+- **Scoped DXF revision.** A public two-room fixture widens opening `M2` from **900 mm to 1000 mm** at the same output path. The test compares snapshots of the other openings, exterior wall, and room. A separate regression rejects a change outside the edit scope. [Input fixture](examples/two-room.json) · [Regression tests](tests/test_drawing.py)
+- **DWG save and reopen.** The native verification script creates a test drawing through one MCP session, saves and reopens the DWG, and checks entities, arcs, and native dimensions by handle. [Verification procedure](references/native-validation.md) · [Script](scripts/verify_native.py)
+
+Native DWG workflows require Windows, a licensed AutoCAD installation, and a persistent MCP session. Offline DXF checks run separately. See [capabilities.yaml](capabilities.yaml) for the tested scope and requirements of each capability.
+
+Previously named Luomu CAD. Stable release **1.0.0**. [Changelog](CHANGELOG.md) · [Agent documentation](llms.txt)
 
 ## Quick Start
 
@@ -120,6 +129,12 @@ uv run --no-sync python scripts/build_release.py
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## Community and feedback
+
+**QQ group: `1106423166`**. Search for the group number in QQ to join. Use it to discuss installation, DWG and DXF revision workflows, and reproduction results.
+
+For reproducible issues, [open a GitHub issue](https://github.com/luomufanye-cloud/draftseal/issues/new) with your agent host, AutoCAD or Python version, the steps to reproduce, and a minimal example you can share.
 
 ## License & Attribution
 

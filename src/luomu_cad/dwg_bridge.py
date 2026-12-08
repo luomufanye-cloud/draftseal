@@ -28,6 +28,7 @@ COMMANDS = {
 }
 DWG_VERSIONS = {'r2000': b'AC1015', 'r2004': b'AC1018', 'r2007': b'AC1021',
                 'r2010': b'AC1024', 'r2013': b'AC1027', 'r2018': b'AC1032'}
+DEFAULT_DWG_VERSION = 'r2000'  # AutoCAD 2000 / AC1015
 DXF_VERSIONS = {'r12', 'r14', 'r2000', 'r2004', 'r2007', 'r2010', 'r2013', 'r2018'}
 OUTPUT_ROOT = ROOT / 'outputs' / 'dwg-bridge'
 MAX_INPUT_BYTES = 200 * 1024 * 1024
@@ -275,6 +276,8 @@ def convert(direction: str, source: str, target: str,
         raise ValueError('direction must be dxf2dwg or dwg2dxf')
     expected_input, expected_output = next(iter(COMMANDS[direction].items()))
     versions = DWG_VERSIONS if direction == 'dxf2dwg' else DXF_VERSIONS
+    if direction == 'dxf2dwg' and not version:
+        version = DEFAULT_DWG_VERSION
     if version and version not in versions:
         raise ValueError('unsupported output version: ' + str(version))
     input_path = Path(source).expanduser().resolve()

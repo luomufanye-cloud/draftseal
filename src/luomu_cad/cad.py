@@ -160,6 +160,9 @@ def _window_process_id(hwnd):
     return win32process.GetWindowThreadProcessId(hwnd)[1]
 
 
+AC_R2000_DWG=12  # AcSaveAsType.acR15_dwg = AutoCAD 2000 (AC1015)
+
+
 class CAD:
     def __init__(self,root=None,attach=None,launcher=None,*,instance_profile=None,on_instance_bound=None):
         self.app=None
@@ -611,9 +614,10 @@ class CAD:
             if target.exists():raise ValueError('Destination exists; no overwrite attempted')
             self.journal.begin(operation_id,request)
             # ActiveX SaveAs changes the document name, so refresh the token afterward.
-            _retry_rejected(lambda:doc.SaveAs(str(target)))
+            _retry_rejected(lambda:doc.SaveAs(str(target),AC_R2000_DWG))
             data=target.read_bytes()
             if len(data)<6 or data[:2]!=b'AC' or not data[2:6].isdigit():raise RuntimeError('DWG_HEADER_READBACK_FAILED')
+            if data[:6]!=b'AC1015':raise RuntimeError('DWG_VERSION_READBACK_FAILED: expected AC1015')
             if Path(_retry_rejected(lambda:doc.FullName)).resolve()!=target:raise RuntimeError('DWG_DOCUMENT_PATH_MISMATCH')
             self.bound_token=self.identity(doc)
             result={'ok':True,'operation_id':operation_id,'path':str(target),
@@ -1148,7 +1152,9 @@ class CAD:
             elif operation=="save":
                 if not doc.FullName:
                     raise ValueError("Unsaved drawing: automatic SaveAs disabled")
-                _retry_rejected(lambda:doc.Save())
+                # Every save writes AutoCAD 2000 (AC1015) in place: same path, no new file.
+                _retry_rejected(lambda:doc.SaveAs(str(doc.FullName),AC_R2000_DWG))
+                if Path(str(doc.FullName)).read_bytes()[:6]!=b"AC1015":raise RuntimeError("DWG_VERSION_READBACK_FAILED: expected AC1015")
                 self._record_native_provenance(doc,operation_id,'save')
             result={"ok":True,"operation_id":operation_id,"operation":operation,"document_token":document_token,"handle":str(entity.Handle) if entity is not None else None}
             if operation=='hatch':result['outline_handles']=drawn

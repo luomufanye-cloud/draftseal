@@ -57,8 +57,8 @@ class Document:
     def Close(self,save):
         self.close_calls.append(save);self.app.Documents.items.remove(self)
         self.app.ActiveDocument=self.app.Documents.items[-1] if self.app.Documents.items else None
-    def SaveAs(self,path):
-        Path(path).write_bytes(b'AC1032mock');self.FullName=path;self.Name=Path(path).name;self.Saved=True
+    def SaveAs(self,path,version=None):
+        Path(path).write_bytes((b'AC1015' if version==12 else b'AC1032')+b'mock');self.FullName=path;self.Name=Path(path).name;self.Saved=True
     def Export(self,stem,extension,selection):
         assert selection.items
         if extension=='wmf':Path(stem+'.wmf').write_bytes(wmf())
@@ -541,3 +541,34 @@ def test_launch_environment_restores_only_missing_logon_variables():
 def test_logon_environment_defines_licensing_prerequisites():
     values={k.upper() for k in cad_module._logon_environment()}
     assert {'ALLUSERSPROFILE','PROGRAMDATA','COMMONPROGRAMFILES'}<=values
+
+
+def _spy_save(document,calls,header=None):
+    real=document.SaveAs
+    def spy(path,version=None):
+        calls.append((path,version))
+        if header is None:real(path,version)
+        else:Path(path).write_bytes(header+b'mock');document.Saved=True
+    document.SaveAs=spy
+
+
+def test_in_place_save_writes_autocad_2000_to_same_path(environment,monkeypatch):
+    cad,app,original=environment
+    monkeypatch.setenv('LUOMU_CAD_LIVE_WRITES','1')
+    Path(original.FullName).write_bytes(b'AC1032customer')
+    calls=[];_spy_save(original,calls)
+    token=cad.connect()['document_token']
+    result=cad.mutate('save-r2000',token,'save',{})
+    assert result['ok'] and calls==[(str(original.FullName),12)]
+    assert Path(original.FullName).read_bytes()[:6]==b'AC1015'
+    assert app.Documents.Count==1
+
+
+def test_in_place_save_rejects_non_r2000_header(environment,monkeypatch):
+    cad,app,original=environment
+    monkeypatch.setenv('LUOMU_CAD_LIVE_WRITES','1')
+    Path(original.FullName).write_bytes(b'AC1032customer')
+    calls=[];_spy_save(original,calls,header=b'AC1032')
+    token=cad.connect()['document_token']
+    with pytest.raises(RuntimeError,match='DWG_VERSION_READBACK_FAILED'):
+        cad.mutate('save-wrong',token,'save',{})

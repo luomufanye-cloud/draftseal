@@ -17,6 +17,7 @@ description: CAD参考图复绘与验收、语义轮廓评测、离线DXF、CadQ
 
 - **不自动导出PDF。** 画完、改完都不调用 `workbench_export_pdf`，不打印/PLOT；`workbench_project` 保持默认 `export_pdf=false`。用户说“导出/出/打印PDF”时才导出：`workbench_export_pdf` 传 `explicit_request=true`，`workbench_project` 传 `export_pdf=true`。图面检查用 `cad_preview`、`cad_native_correspondence_preview` 或离线PNG预览，这些检查图不是交付文件。交付契约的格式只写用户要的，不为验收补PDF。
 - **在现有图纸上修改，不新建文件。** 活动CAD沿用当前文档token，用 `cad_mutate` 修改；需要落盘时用 `cad_mutate` 的 `save` 在原路径保存，保存仍按本轮授权。不调用 `cad_new_document`、`cad_save_as`，不另开副本、v2或改名文件。离线图同样原地修改：`workbench_patch_opening` 默认写回 `source_job` 的原图，`workbench_project` 对已有图册目录默认原地修订。用户明确说“新建/另存为/另存一份/保留原图/出新版本”时才新建文件，路径用用户给的：`cad_new_document`、`cad_save_as` 传 `explicit_request=true`，`workbench_patch_opening` 传 `new_copy=true`，`workbench_project` 用新 output 并以 `previous` 指向旧目录。
+- **保存一律存为 AutoCAD 2000（AC1015）。** `cad_mutate` 的 `save` 在原路径按2000格式保存，`cad_save_as`（仅明确要求时）同样用2000格式；已有的高版本图纸原地保存后也降为2000，真彩色、透明度等新特性可能退化为近似值。保存后回读文件头，不是 `AC1015` 即报 `DWG_VERSION_READBACK_FAILED`，不算保存成功。离线生成的DXF保持原版本（R2013/R2018，复绘真彩色和UTF-8中文需要），`workbench_dwg_bridge` 转DWG默认 `r2000`。
 - 准备调用导出或新建类工具前先自查：本轮是否明确要求PDF？是否明确要求新文件？都没有就不调用。专题参考里的出图、另存步骤都只在相应要求成立时执行。
 
 ## 默认独立交付验收
@@ -131,7 +132,7 @@ python scripts/verify_tasks.py
 
 先调用cad_detect_versions、list_documents，再cad_connect取得文档token，分页cad_read_entities。多版本明确目标；参数用cad_tool_schema查询，不猜工具协议。模型公开元数据用cad_adapt_session，身份不明保持unknown。
 
-全部实时操作只走MCP；COM仅在服务端。写入需要任务授权、-LiveWrites服务开关、文档token和唯一operation_id。结果不明先查cad_operation并回读实体，不重复绘制。禁止GUI、桌面截图、客户端直连COM及任意LISP/命令。明确要求启动时使用cad_start(operation_id, explicit_request=true)，在启用活动写入的MCP会话内执行；已有实例直接复用，不重启、不取消命令。连接恢复规则见[使用说明](references/usage.md)，仅在平台与依赖满足时重试安全读取；暂停、取消及不可恢复的配置错误停止重试。保存按任务授权用cad_mutate的save在原路径执行；出图和另存只在用户明确要求时执行。
+全部实时操作只走MCP；COM仅在服务端。写入需要任务授权、-LiveWrites服务开关、文档token和唯一operation_id。结果不明先查cad_operation并回读实体，不重复绘制。禁止GUI、桌面截图、客户端直连COM及任意LISP/命令。明确要求启动时使用cad_start(operation_id, explicit_request=true)，在启用活动写入的MCP会话内执行；已有实例直接复用，不重启、不取消命令。连接恢复规则见[使用说明](references/usage.md)，仅在平台与依赖满足时重试安全读取；暂停、取消及不可恢复的配置错误停止重试。保存按任务授权用cad_mutate的save在原路径执行，格式为AutoCAD 2000（AC1015）；出图和另存只在用户明确要求时执行。
 
 用户明确要求新建图纸时用cad_new_document，明确要求打开某个文件时用cad_open_document；修改现有图纸不新建文档。返回token后再绘制和回读。另存（仅在明确要求时）后用新token，交付DWG须按本单要求实际关闭、重开并比较实体。cad_close_document仅关闭本MCP会话创建/打开且已保存、DBMOD=0的图纸，拒绝丢弃未保存编辑；cad_activate_document按精确名称恢复原活动文档。cad_preview生成CAD原生WMF，必须实际查看并检查覆盖范围；非空或签名正确不能证明完整。需要原生交付时使用cad_delivery_snapshot；已有原始DXF可用cad_native_correspondence_preview核对完整原生几何、尺寸显示和样式后生成绑定事实哈希的全范围图像，明确它是回读数据的离线渲染，不能称作原生打印。冷附着、离线JSON和旧截图不能代替当前会话回读。可复现的独立实机流程见[原生CAD验收](references/native-validation.md)。
 

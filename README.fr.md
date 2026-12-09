@@ -2,7 +2,7 @@
 
 # DraftSeal
 
-**Laissez l'IA dessiner vos plans d'exécution dans l'AutoCAD déjà ouvert, avec une revue indépendante avant livraison.**
+**Du besoin au plan CAO livrable : l'IA dessine selon les conventions de chaque discipline et vérifie tout avant de vous le remettre.**
 
 [![GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Release](https://img.shields.io/github/v/release/luomufanye-cloud/draftseal)](https://github.com/luomufanye-cloud/draftseal/releases/latest)
 
@@ -23,10 +23,10 @@ npx github:luomufanye-cloud/draftseal --target claude   # --target codex
 
 | Ce qui compte pour vous | Ce que fait DraftSeal |
 | --- | --- |
-| **Modifier le DWG déjà ouvert** | Une session MCP persistante est liée à une instance AutoCAD et à son jeton de document. Les fenêtres séparées tournent en parallèle, les écritures d'une même instance sont mises en file d'attente et un mauvais jeton est refusé. [Travail multi-fenêtres](references/cad-task-coordination.md) |
-| **L'IA ne valide pas son propre travail** | Un réviseur indépendant ne lit que la demande initiale, les plans sources et les preuves produites. La revue est liée au SHA-256 du fichier final : toute modification ultérieure exige une nouvelle revue. [Livraison et revue indépendante](references/customer-delivery.md) |
-| **Plans d'architecture et d'intérieur** | Plans de pièces, plans de finitions sol et plafond, élévations murales, coupes orientées, vues multiples de mobilier et jeux de plans partagés, plus le redessin depuis des plans de référence ou numérisés. [Révisions et jeux de plans](references/shared-project-atlas.md) |
-| **Ne changer que ce qui doit changer** | Les modifications ciblées sont d'abord vérifiées en zone de préparation. Les entités hors périmètre sont comparées et tout changement non autorisé bloque l'écriture. |
+| **Plusieurs disciplines, selon leurs conventions** | Architecture, aménagement intérieur, paysage, mécanique et design produit disposent de profils par type de plan qui contrôlent contours, espacements, orientation, cotes et épaisseurs de trait. En intérieur, plans, plafonds, élévations, coupes et agencements découlent d'un même jeu de données ([jeux de plans](references/shared-project-atlas.md)). [Dessin et contrôle par discipline](references/professional-cad.md) |
+| **Des plans modifiables directement à partir du besoin** | Dessinez et modifiez dans l'AutoCAD déjà ouvert : les fenêtres séparées travaillent en parallèle et un jeton de document erroné est refusé. Sans AutoCAD, générez du DXF hors ligne. Images de référence, scans et PDF peuvent être redessinés fidèlement. [Flux multi-fenêtres](references/cad-task-coordination.md) |
+| **Vérifié avant de vous être remis** | Un relecteur indépendant ne lit que le cahier des charges d'origine, les plans sources et les preuves du résultat. La revue est liée au SHA-256 du fichier final ; toute modification ultérieure exige une nouvelle revue. [Livraison et revue indépendante](references/customer-delivery.md) |
+| **Les révisions ne touchent que ce qui doit changer** | Les modifications ciblées sont d'abord vérifiées en zone de préparation. Les entités hors périmètre sont comparées à des instantanés ; toute modification non autorisée bloque l'écriture. |
 
 ## Périmètre
 

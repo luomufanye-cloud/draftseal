@@ -2,7 +2,7 @@
 
 # DraftSeal
 
-**KI zeichnet Ausführungspläne direkt im bereits geöffneten AutoCAD – mit unabhängiger Prüfung vor der Übergabe.**
+**Von der Anforderung zur lieferfertigen CAD-Zeichnung: Die KI zeichnet nach den Konventionen des jeweiligen Fachs und prüft alles, bevor Sie es erhalten.**
 
 [![GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Release](https://img.shields.io/github/v/release/luomufanye-cloud/draftseal)](https://github.com/luomufanye-cloud/draftseal/releases/latest)
 
@@ -23,9 +23,9 @@ npx github:luomufanye-cloud/draftseal --target claude   # --target codex
 
 | Worauf es ankommt | Wie DraftSeal es löst |
 | --- | --- |
-| **Die geöffnete DWG direkt bearbeiten** | Eine persistente MCP-Sitzung bindet sich an eine AutoCAD-Instanz und deren Dokument-Token. Getrennte Fenster laufen parallel, Schreibvorgänge innerhalb einer Instanz werden eingereiht, ein falsches Token wird abgelehnt. [Mehrfenster-Workflow](references/cad-task-coordination.md) |
-| **Die KI gibt sich nicht selbst frei** | Ein unabhängiger Prüfer liest nur den ursprünglichen Auftrag, die Quellzeichnungen und die Ergebnisnachweise. Die Prüfung ist an den SHA-256 der finalen Datei gebunden; jede spätere Änderung braucht eine neue Prüfung. [Übergabe und unabhängige Prüfung](references/customer-delivery.md) |
-| **Architektur- und Innenausbaupläne** | Raumgrundrisse, Boden- und Deckenbelagspläne, Wandansichten, gerichtete Schnitte, Möbel-Mehrfachansichten und gemeinsame Plansätze sowie Nachzeichnen von Referenz- und Scanplänen. [Revisionen und Plansätze](references/shared-project-atlas.md) |
+| **Viele Fachrichtungen, nach ihren Konventionen gezeichnet** | Architektur, Innenausbau, Landschaft, Maschinenbau und Produktdesign haben eigene Planart-Profile, die Konturen, Abstände, Ausrichtung, Bemaßung und Linienstärken prüfen. Im Innenausbau lassen sich Grundrisse, Decken, Ansichten, Schnitte und Möbel aus einem Projektdatensatz ableiten ([Plansätze](references/shared-project-atlas.md)). [Fachgerechtes Zeichnen und Prüfen](references/professional-cad.md) |
+| **Bearbeitbare Zeichnungen direkt aus der Anforderung** | Zeichnen und Ändern im geöffneten AutoCAD: getrennte Fenster laufen parallel, ein falsches Dokument-Token wird abgelehnt. Ohne AutoCAD entsteht DXF offline. Referenzbilder, Scans und PDFs lassen sich originalgetreu nachzeichnen. [Mehrfenster-Workflow](references/cad-task-coordination.md) |
+| **Geprüft, bevor Sie es erhalten** | Ein unabhängiger Prüfer liest nur den ursprünglichen Auftrag, die Quellzeichnungen und die Ergebnisnachweise. Die Prüfung ist an den SHA-256 der finalen Datei gebunden; jede spätere Änderung braucht eine neue Prüfung. [Übergabe und unabhängige Prüfung](references/customer-delivery.md) |
 | **Nur ändern, was sich ändern soll** | Gezielte Änderungen werden zuerst im Staging geprüft. Entitäten außerhalb des Bereichs werden verglichen; jede nicht autorisierte Änderung blockiert das Zurückschreiben. |
 
 ## Einsatzbereich

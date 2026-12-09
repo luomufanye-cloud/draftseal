@@ -2,7 +2,7 @@
 
 # DraftSeal
 
-**让 AI 在你开着的 AutoCAD 里画施工图，交付前由独立审查把关。**
+**从需求到可交付的 CAD 图纸：AI 按专业制图习惯画图，核对无误再交给你。**
 
 [![GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Release](https://img.shields.io/github/v/release/luomufanye-cloud/draftseal)](https://github.com/luomufanye-cloud/draftseal/releases/latest)
 
@@ -25,10 +25,10 @@ npx github:luomufanye-cloud/draftseal --target claude   # 或 --target codex
 
 | 你关心的 | DraftSeal 怎么做 |
 | --- | --- |
-| **直接改正在打开的 DWG** | 持久 MCP 会话绑定 AutoCAD 实例和图纸令牌。多窗口可并行，同一实例写入排队，用错文档令牌会被拒绝。[多窗口工作流](references/cad-task-coordination.md) |
-| **AI 不能自己说合格** | 独立复核代理只读原始任务、源图和成果取证，审查记录绑定最终成果的 SHA-256，图纸再改就要重新复核。[客户交付与独立复核](references/customer-delivery.md) |
-| **建筑与室内施工图** | 房间平面、地天花完成面、墙面立面、定向剖面、柜体多视图和共享图册，另支持参考图与扫描图复绘。[增量改图与图册](references/shared-project-atlas.md) |
-| **只改该改的** | 局改先在暂存区校核，按实体快照比对范围外变化，发现未授权变动就拒绝写回。 |
+| **多个专业，按制图习惯画** | 建筑、室内、景观、机械、产品等专业各有图种配置，检查轮廓、间距、方向、标注和线重；室内还可用一份项目数据联动出平面、天花、立面、剖面和柜体图（[图册](references/shared-project-atlas.md)）。[分专业绘图与验收](references/professional-cad.md) |
+| **从需求直接出可编辑图纸** | 在开着的 AutoCAD 里直接绘制和修改：多窗口可并行，用错文档令牌会被拒绝；没有 AutoCAD 时离线生成 DXF。参考图、扫描图和 PDF 可按原样复绘。[多窗口工作流](references/cad-task-coordination.md) |
+| **核对无误再交给你** | 独立复核代理只读原始任务、源图和成果取证，审查记录绑定最终成果的 SHA-256，图纸再改就要重新复核。[客户交付与独立复核](references/customer-delivery.md) |
+| **改图只动该动的** | 局改先在暂存区校核，按实体快照比对范围外变化，发现未授权变动就拒绝写回。 |
 
 ## 适用范围
 

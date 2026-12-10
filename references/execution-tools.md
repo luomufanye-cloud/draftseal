@@ -30,6 +30,8 @@ radius为墙轴半径，thickness沿径向均分；角度为度，逆时针sweep
 
 改单需要挪动或去掉现有图元时，cad_mutate用operation=move（arguments为handles和delta=[dx,dy]）或operation=erase（arguments为handles）。handles是1～200个不重复的模型空间图元句柄；图层、块定义、布局和图纸空间对象一律拒绝，也没有按图层或全图删除的入口。move先移填充和尺寸、再移几何，避免关联对象被移两次；结果只核对句柄和类型，坐标用cad_native_entity_data回读。erase在结果的erased里记下每个被删图元的句柄、类型和图层，并核对模型空间图元数正好减少相应个数，不符即报ERASE_READBACK_FAILED，该operation_id保持不确定状态，不会重放。改填充边界的做法是erase旧填充及其轮廓线，再用hatch按新边界重画。局改检查仍以改前基线为准，证明范围外图元未变。
 
+图纸缺少需要的图层（如家具、洁具）时，cad_mutate用operation=layer新建，arguments为name、color（ACI 1～255）和lineweight（DXF线宽，单位0.01mm）。同名图层已存在（不区分大小写）时报LAYER_EXISTS，不会改动已有图层的颜色、线宽或其中的图元；新建后回读名称、颜色和线宽。
+
 ## 固定比例矢量PDF
 
 仅在用户本轮明确要求PDF时调用`workbench_export_pdf(job_id, source, paper_mm, window_mm, scale, margin_mm=10, explicit_request=false)`，并传`explicit_request=true`。未传时返回`EXPLICIT_PDF_REQUEST_REQUIRED`，不写任何文件。画完或改完图不自动导出。

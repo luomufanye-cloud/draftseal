@@ -2,7 +2,7 @@
 
 # DraftSeal
 
-**Deja que la IA dibuje planos de obra dentro del AutoCAD que ya tienes abierto, con una revisión independiente antes de la entrega.**
+**De los requisitos a planos CAD listos para entregar: la IA dibuja según las convenciones de cada disciplina y lo comprueba todo antes de entregártelo.**
 
 [![GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Release](https://img.shields.io/github/v/release/luomufanye-cloud/draftseal)](https://github.com/luomufanye-cloud/draftseal/releases/latest)
 
@@ -23,10 +23,10 @@ npx github:luomufanye-cloud/draftseal --target claude   # --target codex
 
 | Lo que te importa | Cómo lo resuelve DraftSeal |
 | --- | --- |
-| **Editar el DWG que ya está abierto** | Una sesión MCP persistente se vincula a una instancia de AutoCAD y a su token de documento. Las ventanas separadas funcionan en paralelo, las escrituras de una misma instancia se encolan y un token incorrecto se rechaza. [Flujo multiventana](references/cad-task-coordination.md) |
-| **La IA no aprueba su propio trabajo** | Un revisor independiente solo lee el encargo original, los planos fuente y las evidencias del resultado. La revisión queda ligada al SHA-256 del archivo final, así que cualquier cambio posterior exige una nueva revisión. [Entrega y revisión independiente](references/customer-delivery.md) |
-| **Planos de arquitectura e interiorismo** | Plantas de estancias, plantas de acabados de suelo y techo, alzados de muros, secciones orientadas, vistas múltiples de mobiliario y juegos de planos compartidos, además de redibujo desde planos de referencia o escaneados. [Revisiones y juegos de planos](references/shared-project-atlas.md) |
-| **Cambiar solo lo que debe cambiar** | Las ediciones acotadas se comprueban primero en un área de preparación. Se comparan las entidades fuera del alcance y cualquier cambio no autorizado bloquea la escritura. |
+| **Varias disciplinas, según sus convenciones** | Arquitectura, interiorismo, paisajismo, mecánica y diseño de producto tienen perfiles por tipo de plano que comprueban contornos, separaciones, orientación, cotas y grosores de línea. En interiorismo, plantas, techos, alzados, secciones y mobiliario salen de un mismo conjunto de datos ([juegos de planos](references/shared-project-atlas.md)). [Dibujo y control por disciplina](references/professional-cad.md) |
+| **Planos editables directamente desde los requisitos** | Dibuja y modifica en el AutoCAD que tienes abierto: las ventanas separadas trabajan en paralelo y un token de documento incorrecto se rechaza. Sin AutoCAD, genera DXF sin conexión. Imágenes de referencia, escaneos y PDF se pueden redibujar fielmente. [Flujo multiventana](references/cad-task-coordination.md) |
+| **Comprobado antes de llegar a ti** | Un revisor independiente lee solo el encargo original, los planos fuente y las evidencias del resultado. La revisión queda ligada al SHA-256 del archivo final; cualquier cambio posterior exige una nueva revisión. [Entrega y revisión independiente](references/customer-delivery.md) |
+| **Las revisiones solo tocan lo que debe cambiar** | Los cambios puntuales se comprueban primero en un área de preparación. Las entidades fuera del alcance se comparan con instantáneas y cualquier cambio no autorizado bloquea la escritura. |
 
 ## Alcance
 

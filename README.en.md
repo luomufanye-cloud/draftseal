@@ -2,7 +2,7 @@
 
 # DraftSeal
 
-**Let AI draft construction drawings inside the AutoCAD you already have open, with an independent review before delivery.**
+**From requirements to deliverable CAD drawings: AI drafts to each discipline's conventions and checks the work before it reaches you.**
 
 [![GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Release](https://img.shields.io/github/v/release/luomufanye-cloud/draftseal)](https://github.com/luomufanye-cloud/draftseal/releases/latest)
 
@@ -25,10 +25,10 @@ npx github:luomufanye-cloud/draftseal --target claude   # or --target codex
 
 | What you care about | How DraftSeal handles it |
 | --- | --- |
-| **Edit the DWG that is already open** | A persistent MCP session binds to an AutoCAD instance and its document token. Separate windows run in parallel, writes within one instance queue, and a wrong document token is rejected. [Multi-window workflow](references/cad-task-coordination.md) |
-| **The AI cannot approve its own work** | An independent reviewer reads only the original brief, source drawings, and output evidence. The review is bound to the final file's SHA-256, so any later edit needs a new review. [Delivery and independent review](references/customer-delivery.md) |
-| **Architectural and interior drawings** | Room plans, floor and ceiling finish plans, wall elevations, directional sections, casework multi-views, and shared drawing sets, plus redraws from reference and scanned drawings. [Revisions and drawing sets](references/shared-project-atlas.md) |
-| **Change only what should change** | Scoped edits are checked in staging first. Entity snapshots outside the scope are compared, and any unauthorized change blocks the write-back. |
+| **Many disciplines, drawn to their conventions** | Architecture, interiors, landscape, mechanical, and product design each have drawing-type profiles that check outlines, spacing, orientation, dimensions, and lineweights. Interiors can also drive plans, ceilings, elevations, sections, and casework from one project dataset ([drawing sets](references/shared-project-atlas.md)). [Discipline drafting and checks](references/professional-cad.md) |
+| **Editable drawings straight from requirements** | Draw and edit inside the AutoCAD you have open: separate windows run in parallel and a wrong document token is rejected. Without AutoCAD, generate DXF offline. Reference images, scans, and PDFs can be redrawn faithfully. [Multi-window workflow](references/cad-task-coordination.md) |
+| **Checked before it reaches you** | An independent reviewer reads only the original brief, source drawings, and output evidence. The review is bound to the final file's SHA-256, so any later edit needs a new review. [Delivery and independent review](references/customer-delivery.md) |
+| **Revisions touch only what should change** | Targeted edits are checked in staging first. Entities outside the scope are compared against snapshots, and any unauthorized change blocks the write-back. |
 
 ## Scope
 

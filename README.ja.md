@@ -2,7 +2,7 @@
 
 # DraftSeal
 
-**AI が、開いている AutoCAD の中で施工図を描き、納品前に独立レビューで検証します。**
+**要件から納品できる CAD 図面まで。AI が各分野の製図慣習に沿って作図し、確認を終えてからお渡しします。**
 
 [![GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Release](https://img.shields.io/github/v/release/luomufanye-cloud/draftseal)](https://github.com/luomufanye-cloud/draftseal/releases/latest)
 
@@ -23,10 +23,10 @@ npx github:luomufanye-cloud/draftseal --target claude   # --target codex
 
 | 重視すること | DraftSeal の対応 |
 | --- | --- |
-| **開いている DWG を直接編集** | 永続 MCP セッションが AutoCAD インスタンスと文書トークンに紐づきます。別ウィンドウは並列実行でき、同一インスタンス内の書き込みはキューに入り、誤った文書トークンは拒否されます。 [マルチウィンドウ](references/cad-task-coordination.md) |
-| **AI は自分の成果を合格にできない** | 独立レビュアーは元の依頼、元図、成果物の証拠だけを読みます。レビューは最終ファイルの SHA-256 に紐づき、再編集すると再レビューが必要です。 [納品と独立レビュー](references/customer-delivery.md) |
-| **建築・インテリア施工図** | 平面図、床・天井仕上げ図、展開図、断面図、造作家具の多面図、図面セットに加え、参考図やスキャン図からのトレースにも対応します。 [改訂と図面セット](references/shared-project-atlas.md) |
-| **変更すべき箇所だけを変更** | 部分編集はまずステージングで検証し、範囲外の実体スナップショットを比較します。無許可の変更があれば書き戻しを拒否します。 |
+| **複数の専門分野を、それぞれの製図慣習で** | 建築・インテリア・ランドスケープ・機械・プロダクトの各分野に図種プロファイルがあり、輪郭・間隔・向き・寸法・線幅を検査します。インテリアでは一つのプロジェクトデータから平面・天井・展開・断面・造作家具図を連動作成できます（[図面セット](references/shared-project-atlas.md)）。[分野別の作図と検証](references/professional-cad.md) |
+| **要件から編集可能な図面を直接作成** | 開いている AutoCAD の中で作図・修正します。複数ウィンドウを並行でき、誤った文書トークンは拒否されます。AutoCAD がなければ DXF をオフラインで生成します。参考画像・スキャン・PDF は原図どおりに再作図できます。[マルチウィンドウ運用](references/cad-task-coordination.md) |
+| **確認を終えてからお渡し** | 独立レビュー担当は元の依頼・元図・成果物の証跡だけを読みます。レビュー記録は最終ファイルの SHA-256 に紐づき、図面を変更すれば再レビューが必要です。[納品と独立レビュー](references/customer-delivery.md) |
+| **修正は変えるべき箇所だけ** | 部分修正はまずステージングで検証し、範囲外の図形をスナップショットと比較します。許可されていない変更があれば書き戻しを拒否します。 |
 
 ## 対応範囲
 

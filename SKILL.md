@@ -1,6 +1,6 @@
 ---
 name: draftseal
-description: CAD参考图复绘与验收、语义轮廓评测、离线DXF、CadQuery参数化STEP、IfcOpenShell构件与FreeSewing纸样，以及施工节点学习。按交付物选择入口，复绘须校准尺度并对照参考。活动AutoCAD仅通过本地Windows的MCP操作。
+description: 让 AI 根据需求、参考图或 PDF 绘制可编辑的 CAD 图纸，涵盖建筑、室内、景观、机械、产品等专业。可在本机 AutoCAD 中直接绘制和修改，也可离线生成 DXF；画完逐项核对尺寸与要求，交付前独立复核。用户要画 CAD 图、照图复绘、改图或检查图纸时使用。活动 AutoCAD 只通过本地 Windows 的 MCP 操作。
 ---
 
 # DraftSeal

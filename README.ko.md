@@ -2,7 +2,7 @@
 
 # DraftSeal
 
-**AI가 열려 있는 AutoCAD 안에서 시공 도면을 그리고, 납품 전에 독립 검토로 확인합니다.**
+**요구사항에서 납품 가능한 CAD 도면까지. AI가 분야별 제도 관례에 맞춰 그리고, 확인을 마친 뒤 전달합니다.**
 
 [![GitHub Actions](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml/badge.svg)](https://github.com/luomufanye-cloud/draftseal/actions/workflows/checks.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Release](https://img.shields.io/github/v/release/luomufanye-cloud/draftseal)](https://github.com/luomufanye-cloud/draftseal/releases/latest)
 
@@ -23,10 +23,10 @@ npx github:luomufanye-cloud/draftseal --target claude   # --target codex
 
 | 중요한 점 | DraftSeal의 방식 |
 | --- | --- |
-| **열려 있는 DWG를 바로 수정** | 지속 MCP 세션이 AutoCAD 인스턴스와 문서 토큰에 연결됩니다. 별도 창은 병렬로 실행되고, 같은 인스턴스의 쓰기는 대기열에 들어가며, 잘못된 문서 토큰은 거부됩니다. [다중 창 작업](references/cad-task-coordination.md) |
-| **AI가 스스로 합격 판정을 내릴 수 없음** | 독립 검토자는 원래 요청, 원본 도면, 결과물 증거만 읽습니다. 검토는 최종 파일의 SHA-256에 묶이므로 이후 수정하면 다시 검토해야 합니다. [납품 및 독립 검토](references/customer-delivery.md) |
-| **건축·인테리어 시공 도면** | 평면도, 바닥·천장 마감도, 벽면 입면도, 방향 단면도, 가구 다면도, 공유 도면 세트와 참고 도면·스캔 도면 재작도를 지원합니다. [수정 및 도면 세트](references/shared-project-atlas.md) |
-| **바꿀 것만 바꿈** | 부분 수정은 먼저 스테이징에서 검사하고 범위 밖 엔터티 스냅샷을 비교합니다. 허가되지 않은 변경이 있으면 저장을 거부합니다. |
+| **여러 분야를 각 분야의 제도 관례대로** | 건축·인테리어·조경·기계·제품 디자인마다 도면 유형 프로필이 있어 윤곽·간격·방향·치수·선 굵기를 검사합니다. 인테리어는 하나의 프로젝트 데이터로 평면·천장·입면·단면·가구 도면을 연동해 만들 수 있습니다([도면 세트](references/shared-project-atlas.md)). [분야별 제도와 검증](references/professional-cad.md) |
+| **요구사항에서 바로 편집 가능한 도면** | 열려 있는 AutoCAD 안에서 그리고 수정합니다. 여러 창을 병렬로 쓸 수 있고 잘못된 문서 토큰은 거부됩니다. AutoCAD가 없으면 DXF를 오프라인으로 생성합니다. 참고 이미지·스캔·PDF는 원도 그대로 다시 그릴 수 있습니다. [다중 창 워크플로](references/cad-task-coordination.md) |
+| **확인을 마친 뒤 전달** | 독립 검토자는 원래 요구사항, 원본 도면, 결과 증거만 읽습니다. 검토 기록은 최종 파일의 SHA-256에 묶이며, 도면이 바뀌면 다시 검토해야 합니다. [납품과 독립 검토](references/customer-delivery.md) |
+| **수정은 바꿔야 할 부분만** | 부분 수정은 먼저 스테이징에서 검증하고, 범위 밖 객체를 스냅샷과 비교해 승인되지 않은 변경이 있으면 되쓰기를 거부합니다. |
 
 ## 적용 범위
 

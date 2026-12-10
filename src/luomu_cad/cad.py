@@ -969,10 +969,11 @@ class CAD:
     def mutate(self,operation_id,document_token,operation,arguments):
         # Validation precedes journal start. A started but uncommitted call is never replayed.
         doc=self.state(document_token,write=True)
-        allowed={"line","circle","arc","polyline","text","dimension","hatch","properties","save"}
+        allowed={"line","circle","arc","polyline","text","dimension","hatch","properties","move","erase","save"}
         if operation not in allowed:
             raise ValueError("Unsupported live operation")
         fields={"line":{"start","end","layer"},"circle":{"center","radius","layer"},"polyline":{"points","closed","layer"},"text":{"at","text","height","layer"},"dimension":{"start","end","at","layer"},"properties":{"handle","changes"},"save":set()}
+        fields['move']={'handles','delta'};fields['erase']={'handles'}
         fields['arc']={'center','radius','start_angle','end_angle','layer'}
         fields['dimension'].update({'style','rotation','text_override'})
         fields['hatch']={'boundary','points','inner','inner_circles','boundary_layer','pattern','scale','angle','layer'}
@@ -1028,7 +1029,26 @@ class CAD:
         required={"line":{"start","end"},"circle":{"center","radius"},"polyline":{"points"},"text":{"at","text","height"},"dimension":{"start","end","at"},"properties":{"handle","changes"},"save":set()}
         required['arc']={'center','radius','start_angle','end_angle'}
         required['hatch']=set()
+        required['move']={'handles','delta'};required['erase']={'handles'}
         if required[operation]-arguments.keys():raise ValueError("Missing operation arguments")
+        if operation in {'move','erase'}:
+            # Only named model-space entities: never table records, blocks, layouts or a whole-drawing sweep.
+            handles=arguments['handles']
+            if (not isinstance(handles,list) or not 1<=len(handles)<=200 or len(set(map(str,handles)))!=len(handles)
+                    or any(not isinstance(h,str) or not h for h in handles)):
+                raise ValueError('handles must be 1..200 distinct entity handles')
+            if operation=='move':
+                delta=vector(arguments['delta'])
+                if delta[2]!=0 or delta==(0.,0.,0.):raise ValueError('Move delta must be a non-zero XY offset')
+            space=_retry_rejected(lambda:doc.ModelSpace.ObjectID)
+            targets=[]
+            for handle in handles:
+                item=_retry_rejected(lambda handle=handle:doc.HandleToObject(handle))
+                if _retry_rejected(lambda item=item:item.OwnerID)!=space:raise ValueError('MODEL_SPACE_ENTITY_REQUIRED: '+handle)
+                targets.append({'handle':handle,'entity_type':_retry_rejected(lambda item=item:str(item.ObjectName)),
+                                'layer':_retry_rejected(lambda item=item:str(item.Layer)),'item':item})
+            # Hatches and dimensions move before their geometry so associativity cannot shift them twice.
+            targets.sort(key=lambda t:t['entity_type'] not in {'AcDbHatch'} and 'Dimension' not in t['entity_type'])
         if operation=='arc':
             for name in ('start_angle','end_angle'):
                 value=arguments[name]
@@ -1149,6 +1169,17 @@ class CAD:
                 entity=_retry_rejected(lambda:doc.HandleToObject(str(arguments["handle"])))
                 for key,value in changes.items():
                     _retry_rejected(lambda:setattr(entity,mapping[key],value))
+            elif operation=='move':
+                for target in targets:
+                    _retry_rejected(lambda item=target['item']:item.Move(p([0,0]),p(delta)))
+                for target in targets:
+                    moved=_retry_rejected(lambda handle=target['handle']:doc.HandleToObject(handle))
+                    if _retry_rejected(lambda:str(moved.ObjectName))!=target['entity_type']:raise RuntimeError('MOVE_READBACK_FAILED: '+target['handle'])
+            elif operation=='erase':
+                before=_retry_rejected(lambda:int(model.Count))
+                for target in targets:
+                    _retry_rejected(lambda item=target['item']:item.Delete())
+                if before-_retry_rejected(lambda:int(model.Count))!=len(targets):raise RuntimeError('ERASE_READBACK_FAILED')
             elif operation=="save":
                 if not doc.FullName:
                     raise ValueError("Unsaved drawing: automatic SaveAs disabled")
@@ -1158,6 +1189,8 @@ class CAD:
                 self._record_native_provenance(doc,operation_id,'save')
             result={"ok":True,"operation_id":operation_id,"operation":operation,"document_token":document_token,"handle":str(entity.Handle) if entity is not None else None}
             if operation=='hatch':result['outline_handles']=drawn
+            if operation=='move':result.update(handles=list(handles),delta=list(delta[:2]))
+            if operation=='erase':result['erased']=[{k:t[k] for k in ('handle','entity_type','layer')} for t in targets]
             if entity is not None:
                 if operation!="properties" and arguments.get("layer"):_retry_rejected(lambda:setattr(entity,"Layer",str(arguments["layer"])))
                 readback=_retry_rejected(lambda:doc.HandleToObject(entity.Handle))

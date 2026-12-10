@@ -1184,9 +1184,13 @@ class CAD:
                     _retry_rejected(lambda:setattr(entity,mapping[key],value))
             elif operation=='layer':
                 entity=_retry_rejected(lambda:doc.Layers.Add(arguments['name']))
-                _retry_rejected(lambda:setattr(entity,'Color',arguments['color']))
+                # AutoCAD 2021+ type libraries expose layer colour only through TrueColor (no IAcadLayer.Color).
+                true_color=_retry_rejected(lambda:entity.TrueColor)
+                _retry_rejected(lambda:setattr(true_color,'ColorIndex',arguments['color']))
+                _retry_rejected(lambda:setattr(entity,'TrueColor',true_color))
                 _retry_rejected(lambda:setattr(entity,'Lineweight',arguments['lineweight']))
-                if (_retry_rejected(lambda:str(entity.Name))!=arguments['name'] or _retry_rejected(lambda:int(entity.Color))!=arguments['color']
+                if (_retry_rejected(lambda:str(entity.Name))!=arguments['name']
+                        or _retry_rejected(lambda:int(entity.TrueColor.ColorIndex))!=arguments['color']
                         or _retry_rejected(lambda:int(entity.Lineweight))!=arguments['lineweight']):raise RuntimeError('LAYER_READBACK_FAILED')
             elif operation=='move':
                 for target in targets:

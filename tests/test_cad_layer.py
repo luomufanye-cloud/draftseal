@@ -35,7 +35,9 @@ def live(tmp_path, monkeypatch):
 
     class Layers(list):
         def Add(self, name):
-            layer = SimpleNamespace(Name=name, Handle="L%d" % len(self), ObjectName="AcDbLayerTableRecord", Color=7, Lineweight=-3)
+            # Mirrors AutoCAD 2021+ early binding: no layer.Color, colour lives on a TrueColor object.
+            layer = SimpleNamespace(Name=name, Handle="L%d" % len(self), ObjectName="AcDbLayerTableRecord",
+                                    TrueColor=SimpleNamespace(ColorIndex=7), Lineweight=-3)
             self.append(layer)
             objects[layer.Handle] = layer
             return layer
@@ -53,7 +55,8 @@ def test_layer_creates_named_layer_with_pen_and_colour(live):
     cad, token, doc = live
     result = cad.mutate("lay-1", token, "layer", {"name": "FURNITURE", "color": 8, "lineweight": 13})
     layer = doc.Layers.Item("FURNITURE")
-    assert result["entity_type"] == "AcDbLayerTableRecord" and layer.Color == 8 and layer.Lineweight == 13
+    assert result["entity_type"] == "AcDbLayerTableRecord" and layer.TrueColor.ColorIndex == 8 and layer.Lineweight == 13
+    assert not hasattr(layer, "Color")
     assert cad.mutate("lay-1", token, "layer", {"name": "FURNITURE", "color": 8, "lineweight": 13})["replayed"]
     assert len(doc.Layers) == 3
 

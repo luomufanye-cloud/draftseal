@@ -969,11 +969,11 @@ class CAD:
     def mutate(self,operation_id,document_token,operation,arguments):
         # Validation precedes journal start. A started but uncommitted call is never replayed.
         doc=self.state(document_token,write=True)
-        allowed={"line","circle","arc","polyline","text","dimension","hatch","properties","move","erase","save"}
+        allowed={"line","circle","arc","polyline","text","dimension","hatch","properties","move","erase","layer","save"}
         if operation not in allowed:
             raise ValueError("Unsupported live operation")
         fields={"line":{"start","end","layer"},"circle":{"center","radius","layer"},"polyline":{"points","closed","layer"},"text":{"at","text","height","layer"},"dimension":{"start","end","at","layer"},"properties":{"handle","changes"},"save":set()}
-        fields['move']={'handles','delta'};fields['erase']={'handles'}
+        fields['move']={'handles','delta'};fields['erase']={'handles'};fields['layer']={'name','color','lineweight'}
         fields['arc']={'center','radius','start_angle','end_angle','layer'}
         fields['dimension'].update({'style','rotation','text_override'})
         fields['hatch']={'boundary','points','inner','inner_circles','boundary_layer','pattern','scale','angle','layer'}
@@ -1029,8 +1029,21 @@ class CAD:
         required={"line":{"start","end"},"circle":{"center","radius"},"polyline":{"points"},"text":{"at","text","height"},"dimension":{"start","end","at"},"properties":{"handle","changes"},"save":set()}
         required['arc']={'center','radius','start_angle','end_angle'}
         required['hatch']=set()
-        required['move']={'handles','delta'};required['erase']={'handles'}
+        required['move']={'handles','delta'};required['erase']={'handles'};required['layer']={'name','color','lineweight'}
         if required[operation]-arguments.keys():raise ValueError("Missing operation arguments")
+        if operation=='layer':
+            # A new named layer with concrete pen and colour; existing layers are never redefined.
+            name=arguments['name']
+            if not isinstance(name,str) or not 1<=len(name)<=255 or name.strip()!=name or any(ch in name for ch in '<>/\\":;?*|=,`'):
+                raise ValueError('Invalid layer name')
+            color=arguments['color']
+            if isinstance(color,bool) or not isinstance(color,int) or not 1<=color<=255:raise ValueError('Layer color must be ACI 1..255')
+            from ezdxf.lldxf.const import VALID_DXF_LINEWEIGHTS
+            weight=arguments['lineweight']
+            if type(weight) is not int or weight<0 or weight not in VALID_DXF_LINEWEIGHTS:raise ValueError('Layer lineweight must be a concrete DXF lineweight')
+            existing=_retry_rejected(lambda:[str(item.Name).casefold() for item in doc.Layers])
+            done=(self.journal.get(operation_id) or {}).get('status')=='completed'  # a completed call replays below
+            if name.casefold() in existing and not done:raise ValueError('LAYER_EXISTS: '+name)
         if operation in {'move','erase'}:
             # Only named model-space entities: never table records, blocks, layouts or a whole-drawing sweep.
             handles=arguments['handles']
@@ -1169,6 +1182,12 @@ class CAD:
                 entity=_retry_rejected(lambda:doc.HandleToObject(str(arguments["handle"])))
                 for key,value in changes.items():
                     _retry_rejected(lambda:setattr(entity,mapping[key],value))
+            elif operation=='layer':
+                entity=_retry_rejected(lambda:doc.Layers.Add(arguments['name']))
+                _retry_rejected(lambda:setattr(entity,'Color',arguments['color']))
+                _retry_rejected(lambda:setattr(entity,'Lineweight',arguments['lineweight']))
+                if (_retry_rejected(lambda:str(entity.Name))!=arguments['name'] or _retry_rejected(lambda:int(entity.Color))!=arguments['color']
+                        or _retry_rejected(lambda:int(entity.Lineweight))!=arguments['lineweight']):raise RuntimeError('LAYER_READBACK_FAILED')
             elif operation=='move':
                 for target in targets:
                     _retry_rejected(lambda item=target['item']:item.Move(p([0,0]),p(delta)))

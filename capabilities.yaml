@@ -201,7 +201,7 @@ capabilities:
       - "纯云端沙箱无法附着桌面 CAD"
 
   - id: live-cad-mutate
-    title: "原生实体写入：line / circle / arc / polyline / text / dimension / hatch / properties / move / erase / save"
+    title: "原生实体写入：line / circle / arc / polyline / text / dimension / hatch / properties / move / erase / layer / save"
     entries: [cad_mutate, cad_operation]
     status: verified
     requires: [windows_autocad, live_writes]
